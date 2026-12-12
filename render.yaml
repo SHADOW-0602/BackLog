@@ -29,7 +29,7 @@ services:
       - key: NVIDIA_MODEL
         value: nvidia/nemotron-3.5-lightning-30b-a3b
       - key: CORS_ORIGINS_STR
-        value: https://your-vercel-app.vercel.app
+        value: http://localhost:3000
       - key: WORKER_POLL_INTERVAL
         value: "5"
       - key: WORKER_MAX_RETRIES
