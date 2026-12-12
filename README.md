@@ -23,7 +23,7 @@ Backlog treats the semester as **living**: documents are evidence, and every lat
 | ★ | **Change Radar** | Paste or upload a notice. Backlog parses it, matches each change against the student's existing events, shows a before/after diff with the conflicts it creates, and replans — but only after the student approves. Nothing is ever auto-applied. |
 | ★ | **Panic Mode** | Exam in 3 days? Enter hours left and confidence per topic. Deterministic triage returns **must-do / if-time / skip**, each with the reason, and never exceeds the stated hours. |
 | ★ | **PYQ Heatmap** | Upload past-year papers. Questions are parsed with their marks and mapped to syllabus topics, giving frequency and marks weightage that feeds Panic Mode and the planner. |
-| | **Grounded Q&A** | Ask in English, Hindi or Hinglish about English notes. Answers cite the exact page, and every citation resolves to a chunk that was actually retrieved. |
+| | **Grounded Q&A** | Ask in English, Hindi or Hinglish about English notes. Answers cite the exact page, and every citation resolves to a chunk that was actually retrieved. **Measured: English 5/5, Hinglish 5/5, Hindi 2/5** — Hinglish-first, Devanagari best-effort ([results](EVALUATION.md)). |
 | | **Living Planner** | A weekly plan built from real availability. Replanning preserves completed work. |
 | | **Human confirmation** | AI extraction is saved as *unconfirmed*. Only records the student approves become the plan. |
 
@@ -307,6 +307,7 @@ Cross-user isolation was verified: a second authenticated user sees **0** of the
 Stated honestly, per the plan's rule against claiming untested work:
 
 - **Q&A retrieval is keyword-based.** The pgvector index exists but embeddings are not yet generated, so retrieval uses `ILIKE` over meaningful words. Vector search is the next improvement.
+- **Devanagari Hindi Q&A over English notes is 2/5, not solved.** Hinglish scores 5/5 because romanised keywords overlap with the English document; Devanagari fails on definitional questions ("What is a stack?") because retrieval cannot match "स्टैक" to the "Stacks" chunk. Measured and published in [`EVALUATION.md`](EVALUATION.md) — the fix is a bilingual synonym map or a multilingual embedding model, not a model swap.
 - **PDFs must be text-based.** Scanned PDFs and image notices are out of scope; they fail with a clear status rather than silently returning nothing.
 - **The free Render instance sleeps** after inactivity, so the first request after a pause takes a few seconds. An external cron hitting `/jobs/process` keeps it warm and the queue moving.
 - **Adaption's endpoint is currently unreachable** (TLS handshake fails), so NVIDIA NIM is the active provider. The adapter is retained and the switch is one line in `providers/factory.py`.
