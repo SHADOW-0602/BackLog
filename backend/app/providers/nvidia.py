@@ -100,7 +100,7 @@ Return ONLY valid JSON."""
         if language:
             lang_instruction = f"\nAnswer in {language} (the user asked in {language})."
 
-        user_prompt = f"""CONTEXT:
+        user_prompt = f"""CONTEXT (each block starts with "[Document <id>, Page <n>]"):
 {context}
 
 QUESTION: {question}{lang_instruction}
@@ -108,9 +108,17 @@ QUESTION: {question}{lang_instruction}
 Return JSON:
 {{
   "answer": "string",
-  "citations": [{{"document_id": "string", "page": int, "chunk_id": "string"}}],
+  "citations": [{{"document_id": "string", "page": int}}],
   "insufficient_context": bool
-}}"""
+}}
+
+Rules:
+- Cite only pages that actually appear in the context, using the exact
+  document id and page number printed in their "[Document ..., Page ...]" tag.
+- If the context does not contain the answer, set insufficient_context to true
+  and say so in the answer.
+- Never invent a document id, page number, or quotation.
+"""
 
         try:
             result = await self._call_nvidia([

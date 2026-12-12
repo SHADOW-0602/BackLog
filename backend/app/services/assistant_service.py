@@ -26,8 +26,18 @@ async def answer_question(user_id: UUID, request: QuestionRequest) -> AnswerResp
     """Answer a question using RAG over user's documents."""
     provider = get_provider()
 
-    # Retrieve relevant chunks
-    chunks = await _retrieve_chunks(user_id, request.question, request.subject_id, request.document_ids)
+    # Retrieve relevant chunks, scoped to the subject the student named.
+    chunks = await _retrieve_chunks(
+        user_id, request.question, request.subject_id, request.document_ids
+    )
+
+    # A document is only tagged with a subject at upload time. When the student
+    # scopes the question to a subject their uploads weren't tagged with, the
+    # scoped search comes back empty and we would wrongly claim there is no
+    # context. Widen to the student's whole library rather than say that.
+    if not chunks and (request.subject_id or request.document_ids):
+        logger.info("scoped retrieval empty; widening to the student's library")
+        chunks = await _retrieve_chunks(user_id, request.question, None, None)
 
     if not chunks:
         return AnswerResponse(
@@ -150,22 +160,50 @@ def _detect_language(text: str) -> str:
 
 
 def _verify_citations(ai_citations: List[dict], retrieved_chunks: List[dict]) -> List[Citation]:
-    """Verify that AI citations match actually retrieved chunks."""
-    verified = []
-    chunk_map = {(c["document_id"], c["page_number"], c["chunk_id"]): c for c in retrieved_chunks}
+    """Resolve the model's (document_id, page) citations to real stored chunks.
 
+    The model is never shown a chunk id, so it cannot cite one. Instead it names
+    a document and page; we map that back onto the chunk we actually retrieved,
+    which means every citation we return is guaranteed to resolve.
+    """
+    if not ai_citations:
+        return []
+
+    # (document_id, page) -> the chunk we retrieved for it
+    by_page = {}
+    for c in retrieved_chunks:
+        by_page.setdefault((str(c["document_id"]), int(c["page_number"])), c)
+
+    seen = set()
+    citations: List[Citation] = []
     for cit in ai_citations:
-        key = (cit.get("document_id"), cit.get("page"), cit.get("chunk_id"))
-        if key in chunk_map:
-            chunk = chunk_map[key]
-            verified.append(Citation(
-                document_id=chunk["document_id"],
-                page=chunk["page_number"],
-                chunk_id=chunk["chunk_id"],
-                excerpt=chunk["text"][:200],
-            ))
+        try:
+            page = int(cit.get("page"))
+        except (TypeError, ValueError):
+            continue
+        doc_id = str(cit.get("document_id") or "")
+        chunk = by_page.get((doc_id, page))
 
-    return verified
+        if chunk is None:
+            # Tolerate a model that quotes the page but drops the document id:
+            # fall back to any retrieved chunk on that page.
+            candidates = [c for c in retrieved_chunks if int(c["page_number"]) == page]
+            chunk = candidates[0] if candidates else None
+        if chunk is None:
+            continue  # the model invented this page — never surface it
+
+        key = (str(chunk["document_id"]), page)
+        if key in seen:
+            continue
+        seen.add(key)
+        citations.append(Citation(
+            document_id=chunk["document_id"],
+            page=page,
+            chunk_id=chunk["chunk_id"],
+            excerpt=chunk["text"][:200],
+        ))
+
+    return citations
 
 
 async def _get_or_create_conversation(user_id: UUID, subject_id: Optional[UUID]) -> UUID:
