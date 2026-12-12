@@ -8,26 +8,15 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
+      # --- non-secret: values live here ---
+      - key: APP_NAME
+        value: Backlog API
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
       - key: SUPABASE_URL
         value: https://sxnbjmuoasohaymkafoj.supabase.co
-      - key: SUPABASE_ANON_KEY
-        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4bmJqbXVvYXNvaGF5bWthZm9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTYzOTcsImV4cCI6MjExMjU3MjM5N30.uUaP1HavBONGL1LMaJ3WlLa6M--4UuI7-yJBQht5X4E
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJleSI6InN4bmJqbXVvYXNvaGF5bWthZm9qIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5Njk5NjM5NywiZXhwIjoyMTEyNTcyMzk3fQ.cBWtYWVNYa-vr_gxelKWiC04rGhFym90IPQUr7C9V8E
-      - key: SUPABASE_JWT_SECRET
-        value: 2637e55d-c7e3-4fdf-80f4-e48c43cb6bce
-      - key: DATABASE_URL
-        value: postgresql://postgres.sxnbjmuoasohaymkafoj:GigaChad%401234%23@aws-1-ap-southeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true
-      - key: ADAPTION_API_KEY
-        value: pt_live_ebb6e5c7e544554a494e3bed781a63b424080dc7
-      - key: ADAPTION_BASE_URL
-        value: https://api.adaption.ai
-      - key: ADAPTION_MODEL
-        value: adaption-1
-      - key: NVIDIA_API_KEY
-        value: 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
-      - key: NVIDIA_MODEL
-        value: nvidia/nemotron-3.5-lightning-30b-a3b
       - key: CORS_ORIGINS_STR
         value: https://backlog-tawny.vercel.app,http://localhost:3000
       - key: CORS_ORIGIN_REGEX
@@ -36,7 +25,17 @@ services:
         value: "5"
       - key: WORKER_MAX_RETRIES
         value: "3"
-      - key: ENVIRONMENT
-        value: production
-      - key: DEBUG
-        value: "false"
+
+      # --- secrets: declared here, values set in the Render dashboard ---
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ADAPTION_API_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
