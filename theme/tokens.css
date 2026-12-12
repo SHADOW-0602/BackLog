@@ -1,0 +1,185 @@
+/* Backlog theme tokens — 3 Worlds × 2 modes.
+ *
+ * This file is the only place a colour or font value is declared. Components
+ * reference tokens exclusively; no literal reaches a component.
+ *
+ * Colours are stored as space-separated RGB components (the shadcn/ui
+ * convention: `179 31 27`) rather than hex, so Tailwind's opacity modifiers
+ * work — `bg-accent/10` compiles to `rgb(var(--color-accent) / 0.1)`. Hex would
+ * break every `/10` and `/90` in the existing 13 pages.
+ *
+ * The World lives on <html data-world="…"> and the mode on <html data-mode="…">.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Campus (default) — clean modern college
+ * ------------------------------------------------------------------------- */
+[data-world='campus'],
+:root {
+  --color-bg: 247 247 250;
+  --color-surface: 255 255 255;
+  --color-surface-2: 241 241 245;
+  --color-border: 220 220 228;
+  --color-text: 22 24 29;
+  --color-text-muted: 92 96 112;
+  --color-accent: 79 91 213;
+  --color-accent-fg: 255 255 255;
+  --color-accent-2: 31 169 113;
+  --color-danger: 212 67 58;
+  --color-danger-fg: 255 255 255;
+  --color-success: 31 169 113;
+  --color-warning: 184 119 10;
+  --color-info: 61 111 212;
+
+  --font-display: var(--font-figtree), system-ui, sans-serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-1: 0 1px 2px rgb(20 22 30 / 6%), 0 1px 3px rgb(20 22 30 / 8%);
+  --shadow-2: 0 4px 12px rgb(20 22 30 / 8%), 0 2px 4px rgb(20 22 30 / 6%);
+}
+
+[data-world='campus'][data-mode='dark'] {
+  --color-bg: 15 17 21;
+  --color-surface: 24 27 34;
+  --color-surface-2: 34 38 47;
+  --color-border: 46 51 61;
+  --color-text: 232 234 240;
+  --color-text-muted: 154 161 177;
+  --color-accent: 124 140 255;
+  --color-accent-fg: 15 17 21;
+  --color-accent-2: 61 220 151;
+  --color-danger: 248 113 113;
+  --color-danger-fg: 15 17 21;
+  --color-success: 61 220 151;
+  --color-warning: 251 191 36;
+  --color-info: 147 180 255;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 40%);
+}
+
+/* ---------------------------------------------------------------------------
+ * Common Room — parchment, candlelight, wax seals
+ * ------------------------------------------------------------------------- */
+[data-world='common-room'] {
+  --color-bg: 241 231 208;
+  --color-surface: 250 243 225;
+  --color-surface-2: 239 226 196;
+  --color-border: 205 186 142;
+  --color-text: 42 33 24;
+  --color-text-muted: 107 91 69;
+  --color-accent: 122 31 43;
+  --color-accent-fg: 250 243 225;
+  --color-accent-2: 31 77 58;
+  --color-danger: 140 31 24;
+  --color-danger-fg: 250 243 225;
+  --color-success: 31 77 58;
+  --color-warning: 146 96 10;
+  --color-info: 47 93 140;
+
+  --font-display: var(--font-im-fell), Georgia, serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 6px;
+  --shadow-1: 0 1px 0 rgb(42 33 24 / 8%);
+  --shadow-2: 0 2px 6px rgb(42 33 24 / 12%);
+}
+
+[data-world='common-room'][data-mode='dark'] {
+  --color-bg: 21 17 29;
+  --color-surface: 32 26 44;
+  --color-surface-2: 42 34 56;
+  --color-border: 59 48 73;
+  --color-text: 237 228 208;
+  --color-text-muted: 164 149 138;
+  --color-accent: 201 162 75;
+  --color-accent-fg: 26 20 32;
+  --color-accent-2: 47 122 90;
+  --color-danger: 224 92 82;
+  --color-danger-fg: 26 20 32;
+  --color-success: 47 122 90;
+  --color-warning: 217 119 6;
+  --color-info: 127 168 212;
+  --shadow-1: 0 1px 0 rgb(237 228 208 / 6%);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / 40%);
+}
+
+/* ---------------------------------------------------------------------------
+ * Grand Line — deep sea, straw yellow, sail red
+ * ------------------------------------------------------------------------- */
+[data-world='grand-line'] {
+  --color-bg: 246 239 221;
+  --color-surface: 255 251 240;
+  --color-surface-2: 242 230 205;
+  --color-border: 212 196 162;
+  --color-text: 15 34 56;
+  --color-text-muted: 74 87 102;
+  --color-accent: 166 43 31;
+  --color-accent-fg: 255 251 240;
+  --color-accent-2: 18 135 125;
+  --color-danger: 140 32 24;
+  --color-danger-fg: 255 251 240;
+  --color-success: 18 135 125;
+  --color-warning: 150 90 8;
+  --color-info: 40 96 128;
+
+  --font-display: var(--font-pirata), Georgia, serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-1: 0 1px 2px rgb(15 34 56 / 8%);
+  --shadow-2: 0 3px 10px rgb(15 34 56 / 12%);
+}
+
+[data-world='grand-line'][data-mode='dark'] {
+  --color-bg: 11 26 48;
+  --color-surface: 18 38 68;
+  --color-surface-2: 25 49 79;
+  --color-border: 38 69 107;
+  --color-text: 234 242 255;
+  --color-text-muted: 147 168 191;
+  --color-accent: 246 201 69;
+  --color-accent-fg: 11 26 48;
+  --color-accent-2: 43 179 166;
+  --color-danger: 248 113 113;
+  --color-danger-fg: 11 26 48;
+  --color-success: 43 179 166;
+  --color-warning: 251 191 36;
+  --color-info: 125 180 224;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-2: 0 3px 12px rgb(0 0 0 / 50%);
+}
+
+/* ---------------------------------------------------------------------------
+ * Semantic aliases — the shadcn/ui names the existing pages already use.
+ * Re-bound per World so all 13 pages render unchanged during migration (D4).
+ * ------------------------------------------------------------------------- */
+[data-world] {
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-accent-fg);
+  --secondary: var(--color-surface-2);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-surface-2);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-surface-2);
+  --accent-foreground: var(--color-text);
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-danger-fg);
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-accent);
+  --radius: var(--radius-md);
+  --font-sans: var(--font-body);
+}
