@@ -201,12 +201,16 @@ async def review_extraction(
     return SuccessResponse(message="Extraction confirmed and saved")
 
 
-@router.get("/{document_id}/extraction", response_model=ExtractionResult)
+@router.get("/{document_id}/extraction")
 async def get_extraction_result(
     document_id: str,
     user_id: str = Depends(get_current_user_id),
 ):
-    """Get the AI extraction result for review."""
+    """Get the AI extraction result for review.
+
+    Syllabi return the subject/units/events shape; past papers return the
+    question-to-topic mapping summary instead.
+    """
     document = await get_document(uuid.UUID(document_id), uuid.UUID(user_id))
     if not document:
         raise HTTPException(
@@ -214,7 +218,6 @@ async def get_extraction_result(
             detail="Document not found",
         )
 
-    # Fetch extraction result from processing job
     supabase = get_supabase()
     job = await supabase.table("processing_jobs").select("result").eq("document_id", document_id).eq("job_type", "extraction").order("created_at", desc=True).limit(1).execute()
 
@@ -223,6 +226,8 @@ async def get_extraction_result(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Extraction result not found",
         )
-    
+
     result = job.data[0]["result"]
+    if document.document_type == "past_paper":
+        return result
     return ExtractionResult(**result)

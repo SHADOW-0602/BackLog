@@ -16,6 +16,7 @@ from app.services.planner_service import (
     update_task,
     delete_task,
     generate_study_plan,
+    load_pyq_weights,
     replan_remaining,
 )
 from app.services.risk_service import get_dashboard_risk_summary
@@ -190,8 +191,9 @@ async def generate_plan(
     request: PlanGenerationRequest,
     user_id: str = Depends(get_current_user_id),
 ):
-    """Generate a study plan."""
-    return await generate_study_plan(UUID(user_id), request)
+    """Generate a deterministic study plan (weighted by any uploaded PYQs)."""
+    weights = await load_pyq_weights(UUID(user_id))
+    return await generate_study_plan(UUID(user_id), request, pyq_weights=weights)
 
 
 @router.post("/replan", response_model=PlanGenerationResponse)

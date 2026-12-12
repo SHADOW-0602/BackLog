@@ -51,28 +51,39 @@ async def generate_panic_plan(request: PanicModeRequest) -> PanicModeResponse:
     revision_reserve = total_available * 0.15  # 15% for revision
     allocatable_hours = remaining_hours - revision_reserve
 
+    def _why(topic: dict) -> str:
+        """Explain a topic's score in the terms the student gave us."""
+        conf = topic["confidence"]
+        conf_label = {0: "lost", 1: "shaky", 2: "confident"}.get(conf, "?")
+        bits = [f"priority score {topic['priority']:.2f}", f"confidence {conf}/2 ({conf_label})"]
+        if topic["weight"] > 1.0:
+            bits.append(f"PYQ weight {topic['weight']:.1f}x")
+        return "; ".join(bits)
+
+    reserve_note = f"{revision_reserve:g}h reserved for revision"
     for topic in scored_topics:
         hours_needed = topic["estimated_hours"]
+        why = _why(topic)
 
         if hours_needed <= allocatable_hours:
             must_do.append({
                 "topic_id": str(topic["topic_id"]),
                 "hours": hours_needed,
-                "reason": f"High priority (score: {topic['priority']:.2f}), confidence {topic['confidence']}/2",
+                "reason": f"{why}; fits the {allocatable_hours:g}h left ({reserve_note})",
             })
             allocatable_hours -= hours_needed
-        elif hours_needed <= allocatable_hours * 2:  # if-time threshold
+        elif hours_needed <= allocatable_hours * 2:
+            # Affordable if something higher-scoring slips.
             if_time.append({
                 "topic_id": str(topic["topic_id"]),
                 "hours": hours_needed,
-                "reason": f"Medium priority, fits if time permits",
+                "reason": f"{why}; needs {hours_needed:g}h but only {allocatable_hours:g}h free — cover if time permits",
             })
-            # Don't deduct from allocatable for if-time
         else:
             skip.append({
                 "topic_id": str(topic["topic_id"]),
                 "hours": hours_needed,
-                "reason": f"Low priority, insufficient time (need {hours_needed}h, have {allocatable_hours:.1f}h)",
+                "reason": f"{why}; needs {hours_needed:g}h vs {allocatable_hours:g}h free — lowest return on the hours you have",
             })
 
     # Build buckets
@@ -101,7 +112,7 @@ async def generate_panic_plan(request: PanicModeRequest) -> PanicModeResponse:
     return PanicModeResponse(
         buckets=buckets,
         total_available_hours=total_available,
-        total_required_hours=sum(t["estimated_hours"] for t in request.topics),
+        total_required_hours=sum(t.estimated_hours for t in request.topics),
         rationale=rationale,
     )
 

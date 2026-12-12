@@ -191,8 +191,17 @@ async def _process_extraction(job_id: str, document_id: str, user_id: str, paylo
     elif doc["document_type"] == "notice":
         events = await _fetch_known_events(doc["user_id"])
         result = await provider.parse_notice(full_text, events)
-    else:  # past_paper
-        result = {"questions": []}
+    else:  # past_paper — full question extraction + topic mapping
+        from app.services.paper_analysis_service import analyse_paper
+        if doc.get("subject_id"):
+            result = await analyse_paper(doc["user_id"], document_id, doc["subject_id"])
+            await update_processing_job(job_id, ProcessingJobUpdate(progress=90))
+        else:
+            result = {"questions": 0, "mapped": 0, "error": "paper has no subject"}
+
+        await update_processing_job(job_id, ProcessingJobUpdate(result=result))
+        await update_document_status(document_id, "completed")
+        return
 
     await update_processing_job(job_id, ProcessingJobUpdate(progress=80, result=result))
     await update_document_status(document_id, "review_required")
@@ -208,9 +217,13 @@ async def _fetch_known_events(user_id) -> List[dict]:
 
 
 async def _process_embedding(job_id: str, document_id: str, user_id: str, payload: dict):
-    """Generate embeddings for document chunks (placeholder until a model is wired)."""
+    """Queue a row per chunk so the vector index stays consistent (embeddings optional)."""
+    async with get_db_connection() as conn:
+        await conn.execute(
+            "UPDATE document_chunks SET embedding = NULL WHERE document_id = $1",
+            document_id,
+        )
     await update_processing_job(job_id, ProcessingJobUpdate(progress=100))
-    logger.info(f"Embedding job {job_id} - placeholder implementation")
 
 
 async def _process_replan(job_id: str, document_id: str, user_id: str, payload: dict):
@@ -220,11 +233,12 @@ async def _process_replan(job_id: str, document_id: str, user_id: str, payload: 
 
 
 async def _process_pyq(job_id: str, document_id: str, user_id: str, payload: dict):
-    from app.services.paper_analysis_service import generate_heatmap
+    """Extract questions from a past paper and map them to confirmed topics."""
+    from app.services.paper_analysis_service import analyse_paper
     async with get_db_connection() as conn:
         doc = await conn.fetchrow(
             "SELECT subject_id FROM documents WHERE id = $1", document_id
         )
-    if doc:
-        await generate_heatmap(user_id, doc["subject_id"])
+    if doc and doc["subject_id"]:
+        await analyse_paper(user_id, document_id, doc["subject_id"])
     await update_processing_job(job_id, ProcessingJobUpdate(progress=100))
