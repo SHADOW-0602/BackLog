@@ -143,3 +143,4 @@ docs/_build/
 
 # PyBuilder
 target/
+.vercel
