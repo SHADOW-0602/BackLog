@@ -1,6 +1,6 @@
 """NVIDIA NIM AI provider implementation (fallback)."""
 
-import json
+from app.providers.jsonutil import dumps as jdumps, loads as jloads
 import httpx
 from typing import Any
 
@@ -59,7 +59,7 @@ TEXT:
 {text}
 
 PAGE METADATA:
-{json.dumps(page_metadata)}
+{jdumps(page_metadata)}
 
 Return JSON with this exact structure:
 {{
@@ -84,7 +84,7 @@ Return JSON with this exact structure:
                 {"role": "user", "content": user_prompt},
             ])
             content = result["choices"][0]["message"]["content"]
-            return json.loads(content)
+            return jloads(content)
         except Exception as e:
             logger.error(f"NVIDIA extraction failed: {e}")
             raise
@@ -118,7 +118,7 @@ Return JSON:
                 {"role": "user", "content": user_prompt},
             ])
             content = result["choices"][0]["message"]["content"]
-            return json.loads(content)
+            return jloads(content)
         except Exception as e:
             logger.error(f"NVIDIA answer failed: {e}")
             raise
@@ -128,7 +128,7 @@ Return JSON:
 Return ONLY valid JSON."""
 
         user_prompt = f"""CONSTRAINTS:
-{json.dumps(constraints, indent=2)}
+{jdumps(constraints, indent=2)}
 
 Return JSON:
 {{
@@ -151,7 +151,7 @@ Return JSON:
                 {"role": "user", "content": user_prompt},
             ])
             content = result["choices"][0]["message"]["content"]
-            return json.loads(content)
+            return jloads(content)
         except Exception as e:
             logger.error(f"NVIDIA plan proposal failed: {e}")
             raise
@@ -167,7 +167,7 @@ Return ONLY valid JSON."""
 {text}
 
 KNOWN EVENTS:
-{json.dumps(known_events)}
+{jdumps(known_events)}
 
 Return JSON:
 {{
@@ -191,7 +191,7 @@ Return JSON:
                 {"role": "user", "content": user_prompt},
             ])
             content = result["choices"][0]["message"]["content"]
-            return json.loads(content)
+            return jloads(content)
         except Exception as e:
             logger.error(f"NVIDIA notice parsing failed: {e}")
             raise
@@ -203,10 +203,10 @@ Return JSON:
 Return ONLY valid JSON."""
 
         user_prompt = f"""QUESTIONS:
-{json.dumps(questions)}
+{jdumps(questions)}
 
 TOPICS:
-{json.dumps(topics)}
+{jdumps(topics)}
 
 Return JSON:
 {{
@@ -226,7 +226,7 @@ Return JSON:
                 {"role": "user", "content": user_prompt},
             ])
             content = result["choices"][0]["message"]["content"]
-            return json.loads(content)
+            return jloads(content)
         except Exception as e:
             logger.error(f"NVIDIA question mapping failed: {e}")
             raise

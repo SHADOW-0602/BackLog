@@ -1,8 +1,9 @@
 """Change Radar schemas."""
 
+import json
 from datetime import date, datetime
 from typing import Optional, List, Literal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 from uuid import UUID
 
 
@@ -38,6 +39,14 @@ class ChangeProposal(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("proposed_changes", mode="before")
+    @classmethod
+    def _parse_jsonb(cls, v):
+        """asyncpg returns JSONB columns as a JSON string."""
+        if isinstance(v, str):
+            return json.loads(v)
+        return v
 
 
 class ChangeApprovalRequest(BaseModel):

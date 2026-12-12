@@ -15,7 +15,8 @@ class ProfileBase(BaseModel):
 
 
 class ProfileCreate(ProfileBase):
-    pass
+    email: str
+    full_name: Optional[str] = Field(default=None, max_length=200)
 
 
 class ProfileUpdate(BaseModel):
@@ -28,7 +29,7 @@ class ProfileUpdate(BaseModel):
 
 class ProfileResponse(ProfileBase):
     id: UUID
-    user_id: UUID
+    user_id: Optional[UUID] = None
     created_at: datetime
     updated_at: datetime
 

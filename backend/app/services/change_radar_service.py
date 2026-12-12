@@ -1,6 +1,8 @@
 """Change Radar service for notice parsing and diff generation."""
 
 import hashlib
+import json
+import re
 from datetime import date
 from typing import List, Optional
 from uuid import UUID
@@ -54,13 +56,13 @@ async def parse_notice(user_id: UUID, notice_text: str) -> ChangeProposal:
         row = await conn.fetchrow(
             """
             INSERT INTO change_proposals (user_id, notice_text, notice_hash, proposed_changes, status)
-            VALUES ($1, $2, $3, $4, 'pending')
+            VALUES ($1, $2, $3, $4::jsonb, 'pending')
             RETURNING *
             """,
             user_id,
             notice_text,
             notice_hash,
-            [c.model_dump() for c in matched_changes],
+            json.dumps([c.model_dump(mode="json") for c in matched_changes]),
         )
         return ChangeProposal(**dict(row))
 
@@ -83,59 +85,135 @@ async def _match_changes(
     user_id: UUID,
     parsed_changes: List[ParsedChange],
     known_events: List[dict],
-) -> List[MatchedChange]:
+) -> "List[MatchedChange]":
     """Match parsed changes to known events using deterministic logic."""
-    matched = []
+    subjects = {str(s["id"]): s for s in await _load_subjects_for(known_events)}
 
+    matched = []
     for change in parsed_changes:
         best_match = None
         best_score = 0.0
 
         for event in known_events:
-            score = _calculate_match_score(change, event)
+            subject = subjects.get(str(event.get("subject_id")))
+            score = _calculate_match_score(change, event, subject)
             if score > best_score:
                 best_score = score
                 best_match = event
 
-        status = "matched" if best_score >= 0.7 else "needs_confirmation"
-        if best_score < 0.3:
+        status = "matched" if best_score >= 0.5 else "needs_confirmation"
+        if best_score < 0.2:
             status = "no_match"
 
         matched.append(MatchedChange(
             parsed_change=change,
             matched_event_id=best_match["id"] if best_match else None,
-            match_confidence=best_score,
+            match_confidence=round(best_score, 3),
             status=status,
         ))
 
     return matched
 
 
-def _calculate_match_score(change: ParsedChange, event: dict) -> float:
-    """Calculate match score between parsed change and known event."""
+async def _load_subjects_for(known_events: List[dict]) -> List[dict]:
+    """Fetch the subjects referenced by ``known_events``."""
+    subject_ids = {str(e.get("subject_id")) for e in known_events if e.get("subject_id")}
+    # keep only real UUIDs
+    valid = [i for i in subject_ids if _is_uuid(i)]
+    if not valid:
+        return []
+    async with get_db_connection() as conn:
+        placeholders = ", ".join(f"${n + 1}" for n in range(len(valid)))
+        rows = await conn.fetch(
+            f"SELECT id, name, code FROM subjects WHERE id IN ({placeholders})",
+            *valid
+        )
+    return [dict(r) for r in rows]
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        UUID(str(value))
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        UUID(str(value))
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+_STOPWORDS = {
+    "exam", "examination", "test", "the", "of", "for", "and", "a", "an",
+    "mid", "semester", "sem", "end", "final", "assignment", "submission",
+}
+
+
+def _tokens(text: str) -> set[str]:
+    return {
+        w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{1,}", (text or "").lower())
+        if w not in _STOPWORDS
+    }
+
+
+def _subject_score(hint: str, subject: dict) -> float:
+    """Compare a free-text subject hint against a subject's name and code."""
+    hint_l = (hint or "").lower()
+    name_l = (subject.get("name") or "").lower()
+    code_l = (subject.get("code") or "").lower()
+
+    score = 0.0
+    if code_l and code_l in hint_l:
+        score += 0.5
+    if name_l and (name_l in hint_l or hint_l in name_l):
+        score += 0.3
+    # token overlap (handles "CS201 (Data Structures)" vs "Data Structures")
+    overlap = _tokens(hint) & (_tokens(name_l) | _tokens(code_l))
+    if overlap:
+        score += min(0.2, 0.1 * len(overlap))
+    return min(score, 1.0)
+
+
+def _title_score(hint: str, title: str) -> float:
+    """Token-overlap similarity between the notice's event hint and a title."""
+    a, b = _tokens(hint), _tokens(title)
+    if not a or not b:
+        # fall back to containment when one side is only stopwords ("exam")
+        h, t = (hint or "").lower(), (title or "").lower()
+        return 0.5 if h and h in t else 0.0
+    return len(a & b) / len(a | b)
+
+
+def _calculate_match_score(change: ParsedChange, event: dict, subject: dict | None) -> float:
+    """Score how well a parsed change describes an existing event."""
     score = 0.0
 
-    # Subject hint matching (simplified - would use subject name lookup)
-    if change.subject_hint.lower() in str(event.get("subject_id", "")).lower():
-        score += 0.4
+    if subject:
+        score += 0.5 * _subject_score(change.subject_hint, subject)
 
-    # Event title similarity
-    if change.event_hint.lower() in event.get("title", "").lower():
-        score += 0.4
+    title_sim = _title_score(change.event_hint, event.get("title", ""))
+    score += 0.4 * title_sim
 
-    # Date proximity for reschedule
-    if change.type == "reschedule" and change.new_date and event.get("date"):
+    # Date proximity: a reschedule usually keeps the *old* date's neighbourhood.
+    if change.type == "reschedule" and event.get("date"):
         try:
             event_date = event["date"]
             if isinstance(event_date, str):
-                event_date = date.fromisoformat(event_date)
-            days_diff = abs((change.new_date - event_date).days)
-            if days_diff <= 3:
-                score += 0.2
+                event_date = date.fromisoformat(event_date[:10])
+            for d in (change.old_date, change.new_date):
+                if d and abs((d - event_date).days) <= 3:
+                    score += 0.2
+                    break
         except Exception:
             pass
 
-    return min(score, 1.0)
+    return max(0.0, min(score, 1.0))
+
 
 
 async def get_change_proposal(proposal_id: UUID, user_id: UUID) -> ChangeProposal | None:

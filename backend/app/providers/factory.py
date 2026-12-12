@@ -10,7 +10,11 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 _provider: Optional[AcademicAIProvider] = None
-_current_provider_name: str = "adaption"
+
+# NVIDIA NIM is the working, verified provider for this deployment.
+# The Adaption adapter is retained for when its endpoint is reachable again —
+# switch the default back to "adaption" then.
+_current_provider_name: str = "nvidia"
 
 
 def get_provider() -> AcademicAIProvider:

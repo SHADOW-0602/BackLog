@@ -1,6 +1,8 @@
 """Grounded study assistant service with RAG."""
 
-from datetime import datetime
+import json
+import re
+from datetime import datetime, UTC
 from typing import List, Optional
 from uuid import UUID
 
@@ -103,17 +105,31 @@ async def _retrieve_chunks(
 
         where_clause = " AND ".join(conditions)
 
-        # Simple text search fallback
+        # Keyword search: ILIKE matching any meaningful word from the question.
+        # (Vector search would need embeddings — see the pgvector index.)
+        stop = {
+            "what", "is", "the", "a", "an", "of", "in", "on", "for", "to",
+            "do", "does", "are", "was", "were", "how", "why", "when", "which",
+            "list", "explain", "describe", "tell", "me", "about", "and", "or",
+            "kya", "hai", "ka", "ke", "ki", "mein", "se",
+        }
+        words = [w for w in re.findall(r"[A-Za-z][A-Za-z\-]{2,}", query.lower()) if w not in stop]
+        if words:
+            conditions.append(f"dc.text ILIKE ANY(${param_idx}::text[])")
+            params.append([f"%{w}%" for w in words[:6]])
+            param_idx += 1
+            where_clause = " AND ".join(conditions)
+
         rows = await conn.fetch(
             f"""
             SELECT dc.id as chunk_id, dc.document_id, dc.page_number, dc.text, d.subject_id
             FROM document_chunks dc
             JOIN documents d ON dc.document_id = d.id
             WHERE {where_clause}
-            AND dc.text ILIKE $${param_idx}$$
+            ORDER BY dc.page_number, dc.chunk_index
             LIMIT {limit}
             """,
-            *params, f"%{query}%"
+            *params,
         )
 
         return [dict(row) for row in rows]
@@ -184,19 +200,26 @@ async def _save_conversation_messages(
     answer: str,
     citations: List[Citation],
 ) -> None:
-    """Save conversation messages."""
+    """Append the user's question and the assistant's answer to a conversation."""
+    now = datetime.now(UTC).isoformat()
+    user_msg = {"role": "user", "content": question, "citations": [], "timestamp": now}
+    assistant_msg = {
+        "role": "assistant",
+        "content": answer,
+        "citations": [c.model_dump(mode="json") for c in citations],
+        "timestamp": now,
+    }
+
     async with get_db_transaction() as conn:
         await conn.execute(
             """
             UPDATE ai_conversations
-            SET messages = COALESCE(messages, '[]') || $1 || $2,
+            SET messages = COALESCE(messages, '[]'::jsonb) || $1::jsonb || $2::jsonb,
                 updated_at = NOW()
             WHERE id = $3
             """,
-            # user message
-            '{"role": "user", "content": ' + str(question) + ', "citations": [], "timestamp": "' + str(datetime.utcnow()) + '"}',
-            # assistant message
-            '{"role": "assistant", "content": ' + str(answer) + ', "citations": ' + str([c.model_dump() for c in citations]) + ', "timestamp": "' + str(datetime.utcnow()) + '"}',
+            json.dumps(user_msg),
+            json.dumps(assistant_msg),
             conversation_id,
         )
 

@@ -4,24 +4,21 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 import asyncpg
-from supabase import create_client, Client
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.supabase_rest import SupabaseRest
 
 logger = get_logger(__name__)
 
-# Supabase client (for auth, storage, realtime)
-_supabase_client: Client | None = None
+# Supabase REST client (for auth, storage) — works with the new key format.
+_supabase_client: SupabaseRest | None = None
 
 
-def get_supabase() -> Client:
+def get_supabase() -> SupabaseRest:
     global _supabase_client
     if _supabase_client is None:
-        _supabase_client = create_client(
-            settings.supabase_url,
-            settings.supabase_service_role_key,
-        )
+        _supabase_client = SupabaseRest()
     return _supabase_client
 
 

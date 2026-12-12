@@ -1,7 +1,8 @@
 """Document upload and processing routes."""
 
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, BackgroundTasks
 
 from app.core.database import get_supabase
 from app.core.security import get_current_user_id
@@ -28,11 +29,22 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
 ALLOWED_TYPES = ["application/pdf", "text/plain"]
 
 
+async def _drain_queue(limit: int = 8) -> None:
+    """Background task: process whatever the upload just queued."""
+    from app.worker.processor import run_pending_jobs
+    try:
+        await run_pending_jobs(limit=limit)
+    except Exception as e:  # never crash the response path
+        from app.core.logging import get_logger
+        get_logger(__name__).error(f"Background queue drain failed: {e}")
+
+
 @router.post("/upload", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED)
 async def upload_document(
     file: UploadFile = File(...),
     document_type: str = Form(...),
     subject_id: str = Form(None),
+    background_tasks: BackgroundTasks = BackgroundTasks(),
     user_id: str = Depends(get_current_user_id),
 ):
     """Upload a document for processing."""
@@ -56,7 +68,7 @@ async def upload_document(
 
     # Check for duplicate
     supabase = get_supabase()
-    existing = supabase.table("documents").select("id").eq("user_id", user_id).eq("file_hash", file_hash).execute()
+    existing = await supabase.table("documents").select("id").eq("user_id", user_id).eq("file_hash", file_hash).execute()
     if existing.data:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -69,11 +81,12 @@ async def upload_document(
     storage_path = f"{user_id}/{safe_filename}"
 
     bucket = supabase.storage.from_("documents")
-    upload_response = bucket.upload(storage_path, content, {"content-type": file.content_type})
-    if hasattr(upload_response, 'error') and upload_response.error:
+    try:
+        await bucket.upload(storage_path, content, {"content-type": file.content_type})
+    except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Storage upload failed: {upload_response.error.message}",
+            detail=f"Storage upload failed: {e}",
         )
 
     # Create document record
@@ -97,6 +110,10 @@ async def upload_document(
         "job_type": "ingestion",
         "idempotency_key": file_hash,
     })
+
+    # Drain the queue in the background so processing starts immediately,
+    # without waiting on an external cron.
+    background_tasks.add_task(_drain_queue, 8)
 
     return document
 
@@ -122,14 +139,14 @@ async def list_documents(
     start = (page - 1) * page_size
     end = start + page_size - 1
     query = query.range(start, end).order("created_at", desc=True)
-    
-    result = query.execute()
-    
-    total = result.count or 0
-    total_pages = (total + page_size - 1) // page_size
-    
+
+    result = await query.execute()
+
+    total = len(result.data or []) + start
+    total_pages = max(1, (total + page_size - 1) // page_size)
+
     return PaginatedResponse(
-        items=result.data,
+        items=result.data or [],
         total=total,
         page=page,
         page_size=page_size,
@@ -199,8 +216,8 @@ async def get_extraction_result(
 
     # Fetch extraction result from processing job
     supabase = get_supabase()
-    job = supabase.table("processing_jobs").select("result").eq("document_id", document_id).eq("job_type", "extraction").order("created_at", desc=True).limit(1).execute()
-    
+    job = await supabase.table("processing_jobs").select("result").eq("document_id", document_id).eq("job_type", "extraction").order("created_at", desc=True).limit(1).execute()
+
     if not job.data or not job.data[0].get("result"):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

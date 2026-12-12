@@ -1,7 +1,8 @@
 """Document processing service."""
 
 import hashlib
-import io
+import json
+from datetime import date, datetime
 import fitz  # PyMuPDF
 from typing import List, Tuple
 from uuid import UUID
@@ -19,8 +20,24 @@ from app.schemas.jobs import ProcessingJobCreate, ProcessingJobUpdate
 logger = get_logger(__name__)
 
 
-async def create_document_record(doc_data: DocumentCreate) -> DocumentResponse:
-    """Create a document record in the database."""
+def _parse_date(value) -> date | None:
+    """Coerce an ISO date/datetime string (or date) into a date object."""
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        logger.warning(f"Unparseable date {value!r} — stored as NULL")
+        return None
+
+
+async def create_document_record(doc_data) -> DocumentResponse:
+    """Create a document record. Accepts a DocumentCreate or a compatible dict."""
+    d = doc_data if isinstance(doc_data, dict) else doc_data.model_dump()
     async with get_db_transaction() as conn:
         row = await conn.fetchrow(
             """
@@ -28,14 +45,14 @@ async def create_document_record(doc_data: DocumentCreate) -> DocumentResponse:
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'uploaded')
             RETURNING id, user_id, filename, file_size, mime_type, document_type, subject_id, status, error_message, created_at, updated_at
             """,
-            doc_data.user_id,
-            doc_data.filename,
-            doc_data.file_size,
-            doc_data.mime_type,
-            doc_data.document_type,
-            doc_data.subject_id,
-            doc_data.storage_path,
-            doc_data.file_hash,
+            d["user_id"],
+            d["filename"],
+            d["file_size"],
+            d["mime_type"],
+            d["document_type"],
+            d.get("subject_id"),
+            d["storage_path"],
+            d["file_hash"],
         )
         return DocumentResponse(**dict(row))
 
@@ -88,35 +105,47 @@ async def create_chunks(
     text: str,
     page_metadata: List[dict],
 ) -> List[DocumentChunkBase]:
-    """Create text chunks with page metadata."""
-    chunks = []
+    """Create overlapping text chunks, preserving page metadata.
+
+    Guaranteed to terminate: short documents produce a single chunk, and the
+    cursor never rewinds past the point already consumed.
+    """
+    if not text.strip():
+        return []
+
+    chunks: List[DocumentChunkBase] = []
     chunk_size = 1000
     overlap = 200
+    if len(text) <= chunk_size:
+        step = chunk_size  # single chunk — no overlap needed
+    else:
+        step = max(1, chunk_size - overlap)
+
+    def page_for(pos: int) -> int:
+        for pm in page_metadata:
+            if pm.get("start", 0) <= pos < pm.get("end", 0):
+                return pm.get("page", 1)
+        return page_metadata[-1].get("page", 1) if page_metadata else 1
 
     current_pos = 0
     chunk_index = 0
-
     while current_pos < len(text):
         end_pos = min(current_pos + chunk_size, len(text))
         chunk_text = text[current_pos:end_pos]
-
-        # Find which page this chunk belongs to
-        page_num = 1
-        for pm in page_metadata:
-            if current_pos < pm.get("char_count", 0):
-                page_num = pm["page"]
-                break
+        page_num = page_for(current_pos)
 
         chunks.append(DocumentChunkBase(
             document_id=document_id,
             page_number=page_num,
             chunk_index=chunk_index,
             text=chunk_text,
-            token_count=len(chunk_text) // 4,  # rough estimate
+            token_count=len(chunk_text) // 4,
         ))
 
         chunk_index += 1
-        current_pos = end_pos - overlap
+        if end_pos >= len(text):
+            break
+        current_pos += step
 
     return chunks
 
@@ -142,24 +171,25 @@ async def save_chunks(chunks: List[DocumentChunkBase]) -> List[UUID]:
     return chunk_ids
 
 
-async def create_processing_job(job_data: ProcessingJobCreate) -> UUID:
-    """Create a processing job record."""
+async def create_processing_job(job_data) -> UUID:
+    """Create a processing job record. Accepts a ProcessingJobCreate or a dict."""
+    d = job_data if isinstance(job_data, dict) else job_data.model_dump()
     async with get_db_transaction() as conn:
         row = await conn.fetchrow(
             """
             INSERT INTO processing_jobs (user_id, document_id, job_type, idempotency_key, payload, status)
-            VALUES ($1, $2, $3, $4, $5, 'queued')
+            VALUES ($1, $2, $3, $4, $5::jsonb, 'queued')
             ON CONFLICT (idempotency_key) DO UPDATE SET
                 status = 'queued',
                 retry_count = processing_jobs.retry_count + 1,
                 updated_at = NOW()
             RETURNING id
             """,
-            job_data.user_id,
-            job_data.document_id,
-            job_data.job_type,
-            job_data.idempotency_key,
-            job_data.payload,
+            d["user_id"],
+            d["document_id"],
+            d["job_type"],
+            d["idempotency_key"],
+            json.dumps(d.get("payload", {})),
         )
         return row["id"]
 
@@ -175,7 +205,7 @@ async def update_processing_job(job_id: UUID, update: ProcessingJobUpdate) -> No
                 error_code = COALESCE($3, error_code),
                 error_message = COALESCE($4, error_message),
                 retry_count = COALESCE($5, retry_count),
-                result = COALESCE($6, result),
+                result = COALESCE($6::jsonb, result),
                 started_at = COALESCE($7, started_at),
                 completed_at = COALESCE($8, completed_at),
                 updated_at = NOW()
@@ -186,7 +216,7 @@ async def update_processing_job(job_id: UUID, update: ProcessingJobUpdate) -> No
             update.error_code,
             update.error_message,
             update.retry_count,
-            update.result,
+            json.dumps(update.result) if update.result is not None else None,
             None,  # started_at
             None,  # completed_at
             job_id,
@@ -208,29 +238,42 @@ def compute_bytes_hash(content: bytes) -> str:
 
 
 async def download_from_storage(storage_path: str) -> bytes:
-    """Download file from Supabase storage."""
+    """Download file from Supabase storage.
+
+    storage_path format: user_id/uuid.pdf
+    """
     supabase = get_supabase()
-    # storage_path format: user_id/uuid.pdf
     bucket = supabase.storage.from_("documents")
-    response = bucket.download(storage_path)
-    return response
+    return await bucket.download(storage_path)
 
 
 async def extract_text_from_pdf_bytes(content: bytes) -> Tuple[str, List[dict]]:
-    """Extract text with page boundaries from PDF bytes using PyMuPDF."""
-    doc = fitz.open(stream=content, filetype="pdf")
-    full_text = []
-    page_metadata = []
+    """Extract text with page boundaries from PDF bytes using PyMuPDF.
 
+    Returns the combined text plus per-page metadata containing the ``start``
+    and ``end`` character offsets of each page inside that combined text, so
+    callers can map any chunk back to its source page.
+    """
+    doc = fitz.open(stream=content, filetype="pdf")
+    full_text: List[str] = []
+    page_metadata: List[dict] = []
+
+    offset = 0
     for page_num in range(len(doc)):
         page = doc[page_num]
         text = page.get_text()
-        if text.strip():
-            full_text.append(f"[Page {page_num + 1}]\n{text}")
-            page_metadata.append({
-                "page": page_num + 1,
-                "char_count": len(text),
-            })
+        if not text.strip():
+            continue
+
+        segment = f"[Page {page_num + 1}]\n{text}"
+        full_text.append(segment)
+        page_metadata.append({
+            "page": page_num + 1,
+            "char_count": len(text),
+            "start": offset,
+            "end": offset + len(segment),
+        })
+        offset += len(segment) + 2  # the \n\n separator
 
     doc.close()
     return "\n\n".join(full_text), page_metadata
@@ -294,7 +337,7 @@ async def save_confirmed_extraction(
                 subject_id,
                 event_data["title"],
                 event_data["type"],
-                event_data.get("date"),
+                _parse_date(event_data.get("date")),
                 event_data.get("description"),
                 document_id,
             )

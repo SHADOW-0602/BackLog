@@ -2,6 +2,7 @@
 
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from uuid import UUID
 
 from app.core.security import get_current_user_id
@@ -24,13 +25,18 @@ from app.schemas.change_radar import (
 router = APIRouter()
 
 
+class NoticeParseRequest(BaseModel):
+    notice_text: str
+
+
 @router.post("/parse", response_model=ChangeProposal)
 async def parse_notice_text(
-    notice_text: str,
+    payload: NoticeParseRequest,
     user_id: str = Depends(get_current_user_id),
 ):
-    """Parse a notice text and create a change proposal."""
-    if not notice_text.strip():
+    """Parse a notice text (JSON body) and create a change proposal."""
+    notice_text = (payload.notice_text or "").strip()
+    if not notice_text:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Notice text cannot be empty",

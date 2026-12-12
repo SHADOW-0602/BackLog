@@ -15,6 +15,7 @@ class DocumentBase(BaseModel):
 
 
 class DocumentCreate(DocumentBase):
+    user_id: UUID
     storage_path: str
     file_hash: str
 
