@@ -8,7 +8,7 @@ the service warm and the queue moving.
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.core.database import get_db_connection
 from app.core.security import get_current_user_id

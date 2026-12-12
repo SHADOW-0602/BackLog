@@ -35,7 +35,7 @@ Q5. Describe page replacement algorithms. [10 marks]
 
 def pdf(text, pages=2):
     d = fitz.open()
-    lines = [l for l in text.strip().splitlines() if l.strip()]
+    lines = [ln for ln in text.strip().splitlines() if ln.strip()]
     per = max(1, len(lines) // pages)
     for i in range(pages):
         d.new_page(width=520, height=700)
@@ -50,7 +50,7 @@ def pdf(text, pages=2):
 
 async def poll_extraction(c, doc_id, H, label):
     for _ in range(25):
-        r = await c.post(f"{BASE}/jobs/process?limit=5")
+        await c.post(f"{BASE}/jobs/process?limit=5")
         g = await c.get(f"{BASE}/documents/{doc_id}/extraction", headers=H)
         if g.status_code == 200:
             return g.json()
@@ -119,7 +119,6 @@ async def main():
             check("topics persisted", len(topics) >= 8, f"({len(topics)} topics)")
 
             print("== PLANNER ==")
-            from datetime import date
             r = await c.post(f"{BASE}/planner/generate", headers=H, json={
                 "constraints": {
                     "daily_hours": {"monday": 3, "tuesday": 3, "wednesday": 3,
@@ -236,4 +235,5 @@ async def main():
         print("  Full stack live: Vercel -> Render -> Supabase -> NVIDIA NIM")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

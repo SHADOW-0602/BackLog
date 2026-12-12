@@ -1,7 +1,6 @@
 """Document upload and processing routes."""
 
 import uuid
-from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, BackgroundTasks
 
 from app.core.database import get_supabase
@@ -9,7 +8,6 @@ from app.core.security import get_current_user_id
 from app.services.document_service import (
     create_document_record,
     get_document,
-    update_document_status,
     create_processing_job,
     compute_bytes_hash,
     save_confirmed_extraction,
@@ -103,8 +101,8 @@ async def upload_document(
 
     document = await create_document_record(doc_data)
 
-    # Create processing job
-    job_id = await create_processing_job({
+    # Queue ingestion; the worker (or POST /jobs/process) drains it.
+    await create_processing_job({
         "user_id": uuid.UUID(user_id),
         "document_id": document.id,
         "job_type": "ingestion",

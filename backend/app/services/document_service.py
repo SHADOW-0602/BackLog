@@ -10,12 +10,10 @@ from uuid import UUID
 from app.core.database import get_db_connection, get_db_transaction, get_supabase
 from app.core.logging import get_logger
 from app.schemas.documents import (
-    DocumentCreate,
     DocumentResponse,
     DocumentChunkBase,
-    ExtractionResult,
 )
-from app.schemas.jobs import ProcessingJobCreate, ProcessingJobUpdate
+from app.schemas.jobs import ProcessingJobUpdate
 
 logger = get_logger(__name__)
 
@@ -287,7 +285,6 @@ async def save_confirmed_extraction(
     events_data: List[dict],
 ) -> dict:
     """Save confirmed extraction data: subject, topics, events."""
-    from uuid import uuid4
     
     async with get_db_transaction() as conn:
         # Create subject

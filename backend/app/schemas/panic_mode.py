@@ -2,7 +2,7 @@
 
 from datetime import date
 from typing import Optional, List, Literal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 from uuid import UUID
 
 

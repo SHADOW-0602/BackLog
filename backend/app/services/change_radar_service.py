@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from datetime import date
-from typing import List, Optional
+from typing import List
 from uuid import UUID
 
 from app.core.database import get_db_connection, get_db_transaction
@@ -163,7 +163,9 @@ def _tokens(text: str) -> set[str]:
 
 def _subject_score(hint: str, subject: dict) -> float:
     """Compare a free-text subject hint against a subject's name and code."""
-    hint_l = (hint or "").lower()
+    hint_l = (hint or "").lower().strip()
+    if not hint_l:
+        return 0.0  # an empty hint must not match everything
     name_l = (subject.get("name") or "").lower()
     code_l = (subject.get("code") or "").lower()
 
@@ -180,13 +182,26 @@ def _subject_score(hint: str, subject: dict) -> float:
 
 
 def _title_score(hint: str, title: str) -> float:
-    """Token-overlap similarity between the notice's event hint and a title."""
+    """Similarity between the notice's event hint and a title.
+
+    Token overlap is the primary signal, but exam titles are mostly stopwords
+    ("Mid Semester Examination", "End Semester Exam"), which would leave both
+    token sets empty. Fall back to character-containment there.
+    """
+    h, t = (hint or "").lower().strip(), (title or "").lower().strip()
+    if not h or not t:
+        return 0.0
+
     a, b = _tokens(hint), _tokens(title)
-    if not a or not b:
-        # fall back to containment when one side is only stopwords ("exam")
-        h, t = (hint or "").lower(), (title or "").lower()
-        return 0.5 if h and h in t else 0.0
-    return len(a & b) / len(a | b)
+    if a and b:
+        overlap = len(a & b) / len(a | b)
+        if overlap > 0:
+            return overlap
+
+    # No shared meaningful token (or both sides were all stopwords).
+    if h in t or t in h:
+        return 0.5
+    return 0.0
 
 
 def _calculate_match_score(change: ParsedChange, event: dict, subject: dict | None) -> float:

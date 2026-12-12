@@ -4,7 +4,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from uuid import UUID
 
-from app.core.database import get_db_connection, get_db_transaction
+from app.core.database import get_db_connection
 from app.core.security import get_current_user_id
 from app.services.planner_service import (
     create_event,

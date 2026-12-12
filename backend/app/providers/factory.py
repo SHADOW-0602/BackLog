@@ -4,7 +4,6 @@ from typing import Optional
 from app.providers.base import AcademicAIProvider
 from app.providers.adaption import AdaptionProvider
 from app.providers.nvidia import NvidiaProvider
-from app.core.config import settings
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)

@@ -1,6 +1,6 @@
 """Panic Mode routes."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from uuid import UUID
 
 from app.core.security import get_current_user_id

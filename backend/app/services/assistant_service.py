@@ -13,7 +13,6 @@ from app.schemas.assistant import (
     QuestionRequest,
     AnswerResponse,
     Citation,
-    ConversationCreate,
     ConversationResponse,
     ConversationMessage,
     ConversationListItem,

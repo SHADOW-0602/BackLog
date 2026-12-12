@@ -1,0 +1,45 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-*.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-*.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: |
+          cd backend
+          ruff check .
+
+      - name: Unit tests
+        run: |
+          cd backend
+          pytest tests/ -v --ignore=tests/e2e_live.py
+
+      - name: Verify the app imports
+        run: |
+          cd backend
+          python -c "import sys; sys.path.insert(0, '.'); from app.main import app; print('OK:', len([r for r in app.routes if hasattr(r, 'path')]), 'routes')"

@@ -9,7 +9,6 @@ import json
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
-from uuid import UUID
 
 
 def _default(obj: Any) -> str:

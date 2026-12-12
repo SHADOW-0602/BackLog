@@ -1,13 +1,12 @@
 """Deterministic risk engine."""
 
-from datetime import date, datetime, timedelta
-from typing import List, Optional
+from datetime import date, timedelta
+from typing import List
 from uuid import UUID
 from enum import Enum
 
 from app.core.database import get_db_connection
 from app.core.logging import get_logger
-from app.schemas.planner import AcademicEventResponse, StudyTaskResponse
 
 logger = get_logger(__name__)
 

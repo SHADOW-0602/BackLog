@@ -16,7 +16,7 @@ from app.schemas.assistant import (
     ConversationListItem,
     ConversationResponse,
 )
-from app.providers.factory import test_provider, get_current_provider_name
+from app.providers.factory import get_current_provider_name, test_provider
 
 router = APIRouter()
 
@@ -69,7 +69,6 @@ async def test_providers(
     user_id: str = Depends(get_current_user_id),
 ):
     """Test all AI providers."""
-    from app.providers.factory import test_provider
     results = []
     for provider_name in ["adaption", "nvidia"]:
         result = await test_provider(provider_name)

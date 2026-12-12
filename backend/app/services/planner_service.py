@@ -14,7 +14,6 @@ from app.schemas.planner import (
     PlannerConstraints,
     PlanGenerationRequest,
     PlanGenerationResponse,
-    ReplanRequest,
 )
 
 logger = get_logger(__name__)

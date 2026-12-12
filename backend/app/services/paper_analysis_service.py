@@ -6,7 +6,6 @@ from typing import List
 from app.core.database import get_db_connection, get_db_transaction
 from app.core.logging import get_logger
 from app.providers.factory import get_provider
-from app.providers.jsonutil import dumps as jdumps, loads as jloads
 
 logger = get_logger(__name__)
 

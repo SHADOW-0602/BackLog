@@ -1,9 +1,7 @@
 """Common Pydantic schemas."""
 
-from datetime import datetime
 from typing import Optional, List, Any
-from pydantic import BaseModel, Field, ConfigDict
-from uuid import UUID
+from pydantic import BaseModel, ConfigDict
 
 
 class BaseSchema(BaseModel):

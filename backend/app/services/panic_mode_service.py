@@ -1,7 +1,6 @@
 """Panic Mode deterministic triage engine."""
 
-from datetime import date, timedelta
-from typing import List, Optional
+from typing import List
 from uuid import UUID
 
 from app.core.database import get_db_connection
@@ -11,7 +10,6 @@ from app.schemas.panic_mode import (
     PanicModeRequest,
     PanicModeResponse,
     PanicModeBucket,
-    TopicConfidence,
 )
 
 logger = get_logger(__name__)
@@ -106,7 +104,6 @@ async def generate_panic_plan(request: PanicModeRequest) -> PanicModeResponse:
     ]
 
     # Generate rationale using AI
-    provider = get_provider()
     rationale = await _generate_rationale(request, buckets, total_available)
 
     return PanicModeResponse(
