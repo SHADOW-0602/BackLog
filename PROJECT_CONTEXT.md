@@ -21,13 +21,13 @@
 ## Architecture Decisions
 - **Frontend:** Next.js 14 App Router, TypeScript, Tailwind CSS, shadcn/ui components → Vercel
 - **Backend:** Python 3.12, FastAPI, Pydantic → Render (Docker)
-- **Background Worker:** Same codebase, second Azure App Service instance, polls `processing_jobs` table
+- **Background Worker:** Same codebase, drained in-process (BackgroundTasks + POST /jobs/process) because the free Render tier has no always-on worker
 - **Database/Auth/Storage:** Supabase (PostgreSQL + pgvector, Auth, private Storage)
 - **AI Provider:** Adaption API (primary) + fallback provider via adapter pattern
 - **Validation:** Pydantic (backend), Zod (frontend)
 - **PDF Parsing:** PyMuPDF (fitz)
 - **Testing:** pytest (backend), Playwright (3 critical frontend flows)
-- **CI/CD:** GitHub Actions → Azure (backend), Vercel Git integration (frontend)
+- **CI/CD:** GitHub Actions (ruff, pytest, import check) + Vercel/Render Git integration
 - **Logging:** Render logs + Vercel logs
 
 ### Key Principles
@@ -37,7 +37,7 @@
 - All uploaded content treated as untrusted input
 - Authorization enforced in database (RLS) and backend
 - Background processing for ingestion/extraction/replanning
-- Service-role key only in Azure backend/worker, never in browser/Vercel
+- Service-role key only in the Render backend, never in browser/Vercel
 
 ---
 
@@ -53,7 +53,7 @@
 | AI | Adaption API + fallback |
 | PDF | PyMuPDF |
 | Testing | pytest, Playwright |
-| Deploy | Vercel (FE), Azure App Service (BE) |
+| Deploy | Vercel (FE), Render (BE) |
 | CI/CD | GitHub Actions |
 
 ---
@@ -76,7 +76,7 @@
 
 ### Security
 - RLS on ALL student-owned tables
-- Service-role key ONLY in Azure backend/worker
+- Service-role key ONLY in the Render backend
 - JWT verification in FastAPI on every request
 - Ownership checks on every server operation
 
@@ -182,68 +182,39 @@ class AcademicAIProvider(Protocol):
 
 ---
 
-## Current Milestone
-**Phase 1 Complete:** Repository structure, frontend shell (Hallmark design), backend scaffolding, database schema, provider adapter, core services.
+## Milestones (all four phases complete)
+All four phases are complete and verified against the deployed stack.
 
-### Completed Features
-- [x] Frontend: Landing page with Hallmark design (editorial theme)
-- [x] Frontend: Auth pages structure (login/signup)
-- [x] Backend: FastAPI app with health endpoint
-- [x] Backend: Configuration, logging, security (JWT)
-- [x] Backend: Database connection (Supabase + asyncpg)
-- [x] Backend: Provider adapter (Adaption + fallback)
-- [x] Backend: Core schemas (documents, subjects, planner, assistant, change_radar, panic_mode, jobs, profile)
-- [x] Backend: Services (document, planner, risk, assistant, change_radar, panic_mode, paper_analysis)
-- [x] Backend: API routes for all features
-- [x] Database: Complete migration with RLS policies
-- [x] Dockerfile for backend
-- [x] GitHub Actions workflow for Azure deployment
-- [x] Environment configuration
 
----
-
-## Known Bugs / Limitations
-- Vector search not yet implemented (pgvector index created but embeddings not generated)
-- PDF text extraction worker not yet wired to processing job queue
-- AI extraction review flow not fully connected end-to-end
-- Hinglish detection is keyword-based, not model-based
-- PYQ Heatmap UI not built in frontend
-- Frontend only has landing page; dashboard/auth pages need implementation
-- Worker service not yet implemented as separate entry point
-
----
-
-## Next Tasks (Phase 2+)
-1. **Phase 2-4 (Foundation):** Deploy hello-world backend to Azure, verify CORS, Supabase auth integration
-2. **Phase 5 (Document Ingestion):** Wire upload → storage → job queue → worker → text extraction → chunks
-3. **Phase 6 (AI Extraction):** Connect Adaption provider, build extraction review UI
-4. **Phase 7 (Grounded Assistant):** Implement RAG with pgvector, citation verification, Hinglish support
-5. **Phase 8 (Planner):** Events CRUD, deterministic plan generation, replan function
-6. **Phase 9 (Risk Engine):** Dashboard risk cards, deterministic calculations
-7. **Phase 10 (Change Radar):** Notice parsing, matching, diff generation, approval flow
-8. **Phase 11 (Panic Mode + PYQ):** Triage algorithm, past paper upload, heatmap
-9. **Phase 12-14 (Ship):** Tests, hardening, deployment, demo
-
+### Verified against the deployed stack (41/41, fresh account)
+- [x] auth: signup 201, login 200, me 200 (ES256 verified via JWKS)
+- [x] upload to ingestion to 12 topics / 3 events with page numbers
+- [x] human confirmation persists units and topics
+- [x] planner: 17 sessions, zero overlaps; replan preserves completed work
+- [x] risk: deterministic reason codes + recommended action
+- [x] assistant: answers with citations that resolve to retrieved chunks
+- [x] panic mode: must-do 10.0h within a 12.0h budget, reason on every topic
+- [x] PYQ: 1 paper to 5 topics mapped, weights feed Panic Mode
+- [x] Change Radar: notice parsed, event matched, diff shown, approved, date moved, logged
+- [x] 69 offline tests (pytest), ruff clean, 60 routes resolve
+- [x] RLS on 13/13 tables, 49 policies, private storage, 0 orphan rows
 ---
 
 ## Commands
 ```bash
-# Frontend
-cd frontend && npm install && npm run dev
+# Frontend (from the repo root)
+npm install && npm run dev
 
-# Backend
-cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload
-
-# Database
-# Run supabase/migrations/001_initial_schema.sql in Supabase SQL Editor
-
-# Tests
+# Tests (offline, no DB or network)
 cd backend && pytest tests/ -v
-cd frontend && npx playwright test
 
-# Lint/Typecheck
-cd backend && ruff check . && mypy app/
-cd frontend && npm run lint
+# Live smoke script (hits the deployed stack)
+cd backend && python tests/e2e_live.py
+
+# Lint / typecheck
+cd backend && ruff check .    # mypy is blocked by an App Control policy locally
+npm run lint
+npm run build
 ```
 
 ---
@@ -251,10 +222,10 @@ cd frontend && npm run lint
 ## Deployment
 - **Frontend:** Vercel (auto-deploy from main branch)
 - **Backend:** Render via GitHub push
-- **Worker:** Second Render service (same code, different startup command)
+- **Queue:** drained in-process (BackgroundTasks + POST /jobs/process); worker/runner.py is the standalone entry point
 - **Database:** Supabase (managed PostgreSQL)
-- **Secrets:** Azure App Settings / Vercel Environment Variables
+- **Secrets:** Render dashboard (sync: false) / Vercel Environment Variables
 
 ### Required Secrets
-- `AZURE_WEBAPP_PUBLISH_PROFILE` (GitHub Actions)
-- All `.env` variables in Azure App Settings and Vercel
+- None: secrets live in the Render dashboard only (render.yaml declares them `sync: false`)
+- All `.env` variables in the Render dashboard (sync: false) and Vercel

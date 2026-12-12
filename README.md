@@ -2,182 +2,323 @@
 
 > **Your college changes the plan. Backlog replans it.**
 
-Backlog is an AI academic copilot that keeps a student's semester accurate when syllabi, notices and exam dates change. Built for Indian college students.
+Backlog keeps a student's semester accurate when syllabi, notices and exam dates change. It turns scattered documents into one living, trustworthy plan — and re-derives that plan the moment the college changes something.
+
+**Live:** [backlog-tawny.vercel.app](https://backlog-tawny.vercel.app) · API: [backlog-api-hb1l.onrender.com](https://backlog-api-hb1l.onrender.com/docs)
+
+---
+
+## The problem
+
+Every planner treats documents as static and plans as one-time. A student uploads a syllabus in week 1; in week 4 the college issues a notice that moves the mid-sem; by week 5 their plan is fiction and they are one missed change away from a *backlog* — the Indian-college term for a failed subject you have to clear later.
+
+Backlog treats the semester as **living**: documents are evidence, and every later document is re-checked against the plan it produced.
+
+---
 
 ## Features
 
-- **Change Radar** — Paste a notice ("mid-sem moved to Friday"), see a before/after diff, approve, and your plan replans automatically
-- **Panic Mode** — Exam in 4 days? Enter hours left and confidence per topic. Get a deterministic triage plan: must-do, if-time, skip
-- **PYQ Heatmap** — Upload past papers, map questions to syllabus topics, see frequency and marks weightage
-- **Hinglish/Hindi Q&A** — Ask in Hindi or Hinglish about your English notes, get answers with page citations
-- **Grounded Assistant** — Every answer cites the exact page in your uploaded documents
-- **Living Planner** — Weekly study plan that respects your availability and replans when things change
+| | Feature | What it does |
+|---|---|---|
+| ★ | **Change Radar** | Paste or upload a notice. Backlog parses it, matches each change against the student's existing events, shows a before/after diff with the conflicts it creates, and replans — but only after the student approves. Nothing is ever auto-applied. |
+| ★ | **Panic Mode** | Exam in 3 days? Enter hours left and confidence per topic. Deterministic triage returns **must-do / if-time / skip**, each with the reason, and never exceeds the stated hours. |
+| ★ | **PYQ Heatmap** | Upload past-year papers. Questions are parsed with their marks and mapped to syllabus topics, giving frequency and marks weightage that feeds Panic Mode and the planner. |
+| | **Grounded Q&A** | Ask in English, Hindi or Hinglish about English notes. Answers cite the exact page, and every citation resolves to a chunk that was actually retrieved. |
+| | **Living Planner** | A weekly plan built from real availability. Replanning preserves completed work. |
+| | **Human confirmation** | AI extraction is saved as *unconfirmed*. Only records the student approves become the plan. |
 
-## Tech Stack
+### Honesty rules the product holds itself to
+- Change Radar never auto-applies a change; the student approves every one.
+- Panic Mode scoring is deterministic code — the model only phrases the result.
+- PYQ Heatmap reports "frequency in the N papers you uploaded", never a prediction.
+- When the answer isn't in the documents, the assistant says so rather than inventing one.
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | Next.js 14, TypeScript, Tailwind CSS, shadcn/ui |
-| Backend | Python 3.12, FastAPI, Pydantic |
-| Database | Supabase (PostgreSQL + pgvector) |
-| Auth | Supabase Auth (JWT) |
-| Storage | Supabase Storage (private) |
-| AI | Adaption API |
-| PDF | PyMuPDF |
-| Deploy | Vercel (FE), Render (BE) |
-
-## Project Structure
-
-```
-backlog/
-├── frontend/                 # Next.js app (this directory)
-│   ├── src/
-│   │   ├── app/             # App Router pages
-│   │   │   ├── auth/        # Login, signup
-│   │   │   ├── dashboard/   # Main dashboard
-│   │   │   ├── documents/   # Document upload
-│   │   │   ├── subjects/    # Subject management
-│   │   │   ├── planner/     # Weekly planner
-│   │   │   ├── assistant/   # Q&A assistant
-│   │   │   ├── change-radar/# Change Radar
-│   │   │   ├── panic-mode/  # Panic Mode
-│   │   │   ├── papers/      # PYQ Heatmap
-│   │   │   └── settings/    # User settings
-│   │   ├── lib/             # Supabase client, API client
-│   │   └── components/      # UI components
-│   └── package.json
-├── backend/                  # FastAPI app
-│   ├── app/
-│   │   ├── api/             # Route handlers
-│   │   ├── core/            # Config, security, database
-│   │   ├── schemas/         # Pydantic models
-│   │   ├── services/        # Business logic
-│   │   ├── providers/       # AI provider adapters
-│   │   └── worker/          # Background job worker
-│   ├── requirements.txt
-│   └── Dockerfile
-├── supabase/
-│   └── migrations/          # SQL migrations with RLS
-├── .github/workflows/       # CI/CD
-├── PROJECT_CONTEXT.md       # Project documentation
-└── .env.example             # Environment template
-```
-
-## Getting Started
-
-### Prerequisites
-- Node.js 20+
-- Python 3.12+
-- Supabase account
-- Azure account (for backend deployment)
-- Vercel account (for frontend deployment)
-- Adaption API key (or fallback provider)
-
-### Frontend Setup
-
-```bash
-# Install dependencies
-npm install
-
-# Copy environment variables
-cp .env.example .env.local
-
-# Fill in your values in .env.local
-# NEXT_PUBLIC_SUPABASE_URL=
-# NEXT_PUBLIC_SUPABASE_ANON_KEY=
-# NEXT_PUBLIC_API_BASE_URL=
-
-# Run development server
-npm run dev
-```
-
-### Backend Setup
-
-```bash
-cd backend
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Copy environment variables
-cp ../.env.example .env
-
-# Fill in your values in .env
-
-# Run development server
-uvicorn app.main:app --reload
-```
-
-### Database Setup
-
-1. Create a new Supabase project
-2. Run the migration in `supabase/migrations/001_initial_schema.sql` in the Supabase SQL Editor
-3. Create a storage bucket named `documents` (private)
-4. Configure RLS policies (included in migration)
-5. Add your Supabase URL and keys to `.env`
-
-### Environment Variables
-
-| Variable | Description |
-|----------|-------------|
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (backend only) |
-| `SUPABASE_JWT_SECRET` | JWT secret for token verification |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `ADAPTION_API_KEY` | Adaption API key |
-| `ADAPTION_BASE_URL` | Adaption API base URL |
-| `ADAPTION_MODEL` | Adaption model identifier |
-| `NVIDIA_API_KEY` | Backup AI provider key |
-| `NVIDIA_MODEL` | Backup AI provider model |
-| `CORS_ORIGINS` | Comma-separated allowed origins |
-
-## Deployment
-
-### Frontend (Vercel)
-1. Connect your GitHub repository to Vercel
-2. Add environment variables in Vercel dashboard
-3. Deploy automatically on push to main
-
-### Backend (Azure App Service)
-1. Create Azure App Service (Linux, Python 3.12)
-2. Configure GitHub Actions deployment (`.github/workflows/backend-deploy.yml`)
-3. Add environment variables in Azure App Settings
-4. Create second App Service instance for worker
-
-## Development
-
-### Running Tests
-
-```bash
-# Backend tests
-cd backend && pytest tests/ -v
-
-# Frontend tests
-npm run test  # Playwright
-```
-
-### Linting & Type Checking
-
-```bash
-# Backend
-cd backend && ruff check . && mypy app/
-
-# Frontend
-npm run lint
-```
+---
 
 ## Architecture
 
-See `PROJECT_CONTEXT.md` for detailed architecture decisions, API contracts, database schema, and current milestone status.
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  Vercel  ·  Next.js 14 App Router · TypeScript · Tailwind          │
+│  landing · auth · dashboard · subjects · documents · planner         │
+│  assistant · change-radar · panic-mode · papers · settings           │
+└───────────────────────────┬──────────────────────────────────────────┘
+                            │ bearer JWT (Supabase Auth)
+                            │ REST + FormData
+┌───────────────────────────▼──────────────────────────────────────────┐
+│  Render  ·  FastAPI (Python 3.12) · /api/v1                         │
+│                                                                       │
+│   providers/          services/              core/                   │
+│   ┌──────────────┐    ┌──────────────────┐   ┌───────────────────┐  │
+│   │ AcademicAI   │───▶│ document_service │   │ security  (JWKS)  │  │
+│   │ Provider     │    │ planner_service  │   │ security  (JWT)   │  │
+│   │  Protocol    │    │ risk_service     │   │ supabase_rest     │  │
+│   ├──────────────┤    │ assistant_service│   └───────────────────┘  │
+│   │ NVIDIA NIM   │    │ change_radar     │                          │
+│   │ Adaption ────┼───▶│ panic_mode       │                          │
+│   │ (adapter)    │    │ paper_analysis   │                          │
+│   └──────────────┘    └──────────────────┘                          │
+│                              │                                       │
+│   worker/processor.py ◀──────┤  asyncpg (PgBouncer txn pool)         │
+│   drain on upload + POST /jobs/process                                │
+└──────────────────────────────┬───────────────────────────────────────┘
+                               │
+┌──────────────────────────────▼───────────────────────────────────────┐
+│  Supabase  ·  PostgreSQL 17 + pgvector                                │
+│                                                                       │
+│   auth.users ──▶ profiles        subjects ──▶ topics                 │
+│       │              │                │                              │
+│       │         documents        academic_events        study_tasks  │
+│       │         document_chunks   change_proposals      ai_convos    │
+│       │         processing_jobs   change_log            paper_topics│
+│                                                                       │
+│   RLS on all 13 student-owned tables · 49 policies · private Storage  │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+**Two deployables, one modular monolith.** The frontend never holds a provider or service-role key; the AI provider sits behind a single protocol so it can be swapped without touching business logic.
+
+### Three decisions worth calling out
+
+**1. Authorization is verified twice — in the database and the route.**
+Every student-owned table carries RLS, so a bug in a route cannot leak another student's rows. The API verifies the JWT on every request and scopes every query by `user_id` as well. Proven live: a second user sees 0 of the first user's records.
+
+**2. Supabase now signs tokens with ES256, not HS256.**
+Projects on the new key system publish a JWKS endpoint and rotate signing keys; the old shared secret no longer verifies a token. `core/security.py` reads the token's `alg`: ES256 fetches the signing key from JWKS, HS256 falls back to the legacy secret, and an unreachable JWKS fails **closed** rather than letting a token through.
+
+**3. The queue drains without a dedicated worker process.**
+Render's free tier has no always-on background process. Uploading enqueues a job and drains it in a `BackgroundTask`; an external cron (or the student's own dashboard load) calls `POST /api/v1/jobs/process` to catch anything left. Both paths run the same `worker/processor.py`, so there is one implementation, not two.
+
+---
+
+## Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Frontend | Next.js 14, TypeScript, Tailwind, shadcn/ui | App Router for colocated routing; typed API client |
+| Backend | Python 3.12, FastAPI, Pydantic | Async, typed request/response contracts |
+| Data | Supabase — PostgreSQL 17, Auth, private Storage | RLS at the database is the cheapest authorization guarantee |
+| Vector search | pgvector | Index exists; keyword retrieval drives Q&A today |
+| AI | NVIDIA NIM `nemotron-3.5-lightning-30b-a3b` | Verified working, low latency, structured JSON output |
+| Provider | Protocol + adapter (Adaption retained) | Swap providers without touching business logic |
+| PDF | PyMuPDF | Fast text + page-boundary extraction |
+| Testing | pytest (69), ruff | Fast, offline, deterministic |
+| Deploy | Vercel · Render · GitHub Actions | Git-push deploys, no servers to run |
+
+---
+
+## Repository layout
+
+```
+├── src/                          # Next.js frontend
+│   ├── app/
+│   │   ├── auth/                 # login · signup
+│   │   ├── dashboard/            # subjects, upcoming work
+│   │   ├── subjects/             # subjects + topics + units
+│   │   ├── documents/            # upload + extraction review
+│   │   ├── planner/              # weekly plan + replan
+│   │   ├── assistant/            # grounded Q&A
+│   │   ├── change-radar/         # notice → diff → approve
+│   │   ├── panic-mode/           # exam triage
+│   │   ├── papers/               # PYQ heatmap
+│   │   └── settings/
+│   ├── lib/
+│   │   ├── supabase.ts           # browser auth client
+│   │   └── api.ts                # typed API client
+│   └── components/ui/
+├── backend/
+│   ├── app/
+│   │   ├── api/routes/           # one router per feature
+│   │   ├── core/                 # config · JWT · database · supabase_rest · logging
+│   │   ├── schemas/              # Pydantic request/response contracts
+│   │   ├── services/             # business logic (no HTTP)
+│   │   ├── providers/            # AI protocol + NVIDIA/Adaption adapters
+│   │   └── worker/               # processor + standalone runner
+│   ├── tests/                    # 69 offline tests
+│   └── Dockerfile
+├── supabase/migrations/          # 001 schema · 002 RLS hardening
+├── .github/workflows/            # backend CI · deploy
+└── render.yaml                   # Blueprint for the backend
+```
+
+---
+
+## Getting started
+
+### Prerequisites
+Node.js 20+ · Python 3.12+ · a Supabase project · an NVIDIA API key (or Adaption)
+
+### 1. Database
+```bash
+# In the Supabase SQL editor, run in order:
+#   supabase/migrations/001_initial_schema.sql
+#   supabase/migrations/002_rls_policy_hardening.sql
+```
+Or, with the CLI:
+```bash
+supabase link --project-ref <your-ref>
+supabase db push --remote --yes
+```
+The migrations create all 13 tables, enable RLS, and set the private `documents` bucket.
+
+### 2. Backend
+```bash
+cd backend
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp ../.env.example .env                           # then fill in your values
+uvicorn app.main:app --reload
+```
+Docs land at [localhost:8000/docs](http://localhost:8000/docs).
+
+### 3. Frontend
+```bash
+npm install
+cp .env.example .env.local                        # then fill in your values
+npm run dev
+```
+
+### 4. Tests
+```bash
+cd backend && pytest tests/ -v    # 69 tests, offline, ~0.5s
+ruff check .
+```
+
+---
+
+## Environment variables
+
+Secrets are declared in `render.yaml` as `sync: false` so they live in the Render dashboard, never in git.
+
+### Backend
+| Variable | Description |
+|---|---|
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_ANON_KEY` | `sb_publishable_…` — public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | `sb_secret_…` — backend only, never the browser |
+| `SUPABASE_JWT_SECRET` | Legacy HS256 secret (superseded by JWKS for new projects) |
+| `DATABASE_URL` | PgBouncer endpoint, port 6543, `?pgbouncer=true` |
+| `NVIDIA_API_KEY` | `nvapi-…` |
+| `NVIDIA_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` |
+| `ADAPTION_API_KEY` | Optional second provider |
+| `CORS_ORIGINS_STR` | Comma-separated allowed origins |
+| `CORS_ORIGIN_REGEX` | Covers Vercel preview deployments |
+
+### Frontend (`NEXT_PUBLIC_` — visible to the browser)
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public key only |
+| `NEXT_PUBLIC_API_BASE_URL` | Render backend + `/api/v1` |
+
+> **Note on keys:** Supabase's new `sb_publishable_` / `sb_secret_` keys are opaque tokens, not JWTs. `supabase-py` rejects them at construction, so `core/supabase_rest.py` is a thin async client that sends the key in the `apikey` header — which is what the new format actually requires. If you are on an older project with JWT-style keys, either works.
+
+---
+
+## API
+
+All routes under `/api/v1`, all JWT-protected except signup/login. Interactive docs at `/docs`.
+
+```
+auth         POST /auth/signup · login · logout · GET/PATCH /auth/me
+subjects     CRUD /subjects · topics · units
+documents    POST /documents/upload · GET /documents · POST /{id}/review
+             GET /{id}/extraction · POST /{id}/process
+planner      CRUD /planner/events · tasks · POST /planner/generate · replan
+             GET /planner/risk
+assistant    POST /assistant/ask · GET /assistant/conversations[/{id}]
+change-radar POST /change-radar/parse · /proposals[/{id}[/diff|/approve|/reject]]
+             GET /change-radar/log
+panic-mode   POST /panic-mode/triage · GET /panic-mode/topics/{subject}
+papers       POST /papers/{doc}/analyse · GET /papers/heatmap|weights/{subject}
+jobs         POST /jobs/process · GET /jobs · /jobs/status
+provider     GET /provider/status · POST /provider/test
+```
+
+---
+
+## Testing
+
+69 tests, all offline — no database, no network. The AI calls are stubbed, so the suite is deterministic and runs in about half a second.
+
+| Suite | Count | What it pins down |
+|---|---|---|
+| `test_security.py` | 7 | HS256 path, ES256 failing closed with no JWKS, expired/invalid/wrong-audience tokens |
+| `test_planner.py` | 23 | Capacity vs workload, deadline urgency bounds, no-overlap invariant, a day never exceeding its stated hours, conflict detection |
+| `test_panic_mode.py` | 20 | Three buckets, must-do never exceeding availability, revision reserve, every topic once with a reason, paper question/marks parsing |
+| `test_change_radar.py` | 19 | Subject and title similarity, match thresholds, date proximity |
+
+**Bugs these caught:** an empty subject hint matching every event (Python treats `""` as a substring of anything); identical exam titles scoring zero because both are all stopwords; the planner crashing on a topic with `NULL` estimated hours.
+
+`backend/tests/e2e_live.py` is a separate manual smoke script that runs the whole user journey against the deployed stack. It is excluded from CI via `pytest.ini`.
+
+```bash
+cd backend && pytest tests/ -v
+```
+
+---
+
+## Deployment
+
+### Frontend — Vercel
+Connected to the repo; pushes to `main` deploy to [backlog-tawny.vercel.app](https://backlog-tawny.vercel.app). The three `NEXT_PUBLIC_` variables are set in project settings.
+
+### Backend — Render
+`render.yaml` is a Blueprint. On push it rebuilds the Docker image and rolls out. Secrets are set in the dashboard only.
+
+```bash
+# trigger a deploy manually
+git push origin main
+```
+
+### Database — Supabase
+Migrations are in `supabase/migrations/`. Apply with `supabase db push --remote --yes`. Production RLS and storage policies are included in the migration files.
+
+### CI — GitHub Actions
+`backend-ci.yml` runs on every push: `ruff check`, `pytest tests/`, and an import check that all 60 routes still resolve.
+
+---
+
+## Verification
+
+The full journey has been run against the live deployment, fresh account to finish:
+
+```
+auth       signup 201 · login 200 · me 200 (JWKS verification)
+ingest     upload 201 → 12 topics · 3 events · page numbers on every topic
+confirm    human approval persists units and topics
+planner    17 sessions generated · zero overlaps
+           replan keeps 1 completed session, regenerates the rest
+risk       deterministic reason codes + recommended action
+assistant  answers with citations that resolve to real retrieved chunks
+panic      3 buckets · must-do 10.0h within a 12.0h budget · reasons on every topic
+PYQ        1 paper → 5 topics mapped · weights feed Panic Mode
+radar      notice parsed · event matched (1/1) · diff shown · approved
+           → event moved 2026-12-22 → 2026-12-29 · logged
+result     41 passed, 0 failed
+```
+
+Cross-user isolation was verified: a second authenticated user sees **0** of the first user's subjects, documents, tasks and conversations.
+
+---
+
+## Known limitations
+
+Stated honestly, per the plan's rule against claiming untested work:
+
+- **Q&A retrieval is keyword-based.** The pgvector index exists but embeddings are not yet generated, so retrieval uses `ILIKE` over meaningful words. Vector search is the next improvement.
+- **PDFs must be text-based.** Scanned PDFs and image notices are out of scope; they fail with a clear status rather than silently returning nothing.
+- **The free Render instance sleeps** after inactivity, so the first request after a pause takes a few seconds. An external cron hitting `/jobs/process` keeps it warm and the queue moving.
+- **Adaption's endpoint is currently unreachable** (TLS handshake fails), so NVIDIA NIM is the active provider. The adapter is retained and the switch is one line in `providers/factory.py`.
+- **No WhatsApp, calendar or native app** — deliberately post-MVP, and named as such rather than shipped half-done.
+- Two Supabase advisor warnings remain and are both settings, not code: pgvector lives in the `public` schema (moving it means rebuilding the embedding column), and leaked-password protection is a dashboard toggle.
+- The legacy Supabase JWT keys that were used before the `sb_secret_` migration are in git history. Rotate them in the dashboard.
+
+---
 
 ## License
 
-MIT License - see LICENSE file for details.
+MIT — see `LICENSE`.
 
 ---
 
