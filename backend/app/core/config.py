@@ -38,11 +38,14 @@ class Settings(BaseSettings):
     nvidia_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
     # CORS - stored as comma-separated string in .env, parsed to list
-    cors_origins_str: str = "http://localhost:3000,https://*.vercel.app"
+    cors_origins_str: str = "http://localhost:3000,https://backlog-tawny.vercel.app"
 
     @property
     def cors_origins(self) -> List[str]:
         return [o.strip() for o in self.cors_origins_str.split(",") if o.strip()]
+
+    # CORS regex - covers Vercel preview deployments (backlog-git-*.vercel.app)
+    cors_origin_regex: str = r"^https://backlog(-[a-z0-9-]+)?\.vercel\.app$"
 
     # Worker
     worker_poll_interval: int = 5

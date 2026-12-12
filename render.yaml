@@ -30,6 +30,8 @@ services:
         value: nvidia/nemotron-3.5-lightning-30b-a3b
       - key: CORS_ORIGINS_STR
         value: https://backlog-tawny.vercel.app,http://localhost:3000
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://backlog(-[a-z0-9-]+)?\.vercel\.app$
       - key: WORKER_POLL_INTERVAL
         value: "5"
       - key: WORKER_MAX_RETRIES
