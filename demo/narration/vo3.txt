@@ -1,1 +1,0 @@
-﻿Backlog is an academic copilot for college students. Upload a syllabus, confirm what the AI extracted, and get a plan built around your real availability.

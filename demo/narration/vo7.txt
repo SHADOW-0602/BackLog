@@ -1,1 +1,0 @@
-﻿The same product ships in three Worlds, light and dark. Next.js, FastAPI, Postgres with row-level security, and one AI provider protocol. Live, tested, and built to run on free tiers.

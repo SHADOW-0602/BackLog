@@ -1,1 +1,0 @@
-Adaption AI reads the syllabus - subjects, units, dates - and builds the plan.
