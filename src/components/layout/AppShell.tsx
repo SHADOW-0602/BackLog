@@ -13,7 +13,7 @@ import { NAV_ITEMS, NavIcon } from './navItems'
 
 function SunMoonIcon() {
   return (
-    <svg className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth={1.75}
+    <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.75}
       strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none" />
