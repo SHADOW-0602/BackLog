@@ -348,22 +348,23 @@ export default function HomePage() {
               </p>
             </div>
             <div className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              <div className="card-base p-4">
-                <h3 className="text-sm font-medium text-foreground">CS201 — Data Structures</h3>
-                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 14 units • 42 topics</p>
-              </div>
-              <div className="card-base p-4">
-                <h3 className="text-sm font-medium text-foreground">MA101 — Calculus I</h3>
-                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 12 units • 38 topics</p>
-              </div>
-              <div className="card-base p-4">
-                <h3 className="text-sm font-medium text-foreground">PH101 — Physics I</h3>
-                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 10 units • 31 topics</p>
-              </div>
-              <div className="card-base p-4">
-                <h3 className="text-sm font-medium text-foreground">EC201 — Microeconomics</h3>
-                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 11 units • 35 topics</p>
-              </div>
+              {[
+                { id: 'cs201', name: 'CS201 — Data Structures', units: 14, topics: 42 },
+                { id: 'ma101', name: 'MA101 — Calculus I', units: 12, topics: 38 },
+                { id: 'ph101', name: 'PH101 — Physics I', units: 10, topics: 31 },
+                { id: 'ec201', name: 'EC201 — Microeconomics', units: 11, topics: 35 },
+              ].map((course) => (
+                <Link
+                  key={course.id}
+                  href={`/library/${course.id}`}
+                  className="card-base p-4 hover:bg-accent/50 transition-colors"
+                >
+                  <h3 className="text-sm font-medium text-foreground">{course.name}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {course.units} units • {course.topics} topics
+                  </p>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
