@@ -1,19 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { AppShell } from '@/components/layout/AppShell'
 
 export default function MePage() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-background/95 backdrop-blur sticky top-0 z-40">
-        <div className="container-backlog flex h-16 items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-2 font-medium text-foreground">
-            <span className="text-xl font-bold tracking-tight">Backlog</span>
-          </Link>
-        </div>
-      </header>
-
-      <main className="container-backlog py-8 max-w-4xl">
+    <AppShell>
+      <div className="max-w-4xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Me</h1>
           <p className="text-muted-foreground mt-1">Your profile and settings.</p>
@@ -24,7 +17,7 @@ export default function MePage() {
           <p className="text-muted-foreground mb-6">Your account details and preferences appear here.</p>
           <Link href="/settings" className="btn-primary">Open Settings</Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   )
 }
