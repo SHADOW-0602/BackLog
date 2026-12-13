@@ -16,7 +16,12 @@ from app.schemas.assistant import (
     ConversationListItem,
     ConversationResponse,
 )
-from app.providers.factory import get_current_provider_name, test_provider
+from app.providers.factory import (
+    get_current_provider_name,
+    switch_to_adaption,
+    switch_to_nvidia,
+    test_provider,
+)
 
 router = APIRouter()
 
@@ -74,3 +79,19 @@ async def test_providers(
         result = await test_provider(provider_name)
         results.append(result)
     return {"results": results}
+
+
+@router.post("/provider/switch")
+async def switch_provider(
+    body: dict,
+    user_id: str = Depends(get_current_user_id),
+):
+    """Switch the active AI provider."""
+    name = body.get("provider")
+    if name not in ("adaption", "nvidia"):
+        raise HTTPException(status_code=400, detail="Unknown provider")
+    if name == "adaption":
+        provider = await switch_to_adaption()
+    else:
+        provider = await switch_to_nvidia()
+    return {"current_provider": provider.provider_name}

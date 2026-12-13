@@ -1,7 +1,6 @@
-"""Adaption AI provider implementation."""
+"""Adaption AI provider implementation using the Adaption SDK (Responses API)."""
 
 import json
-import httpx
 from typing import Any
 
 from app.providers.base import AcademicAIProvider
@@ -14,34 +13,26 @@ logger = get_logger(__name__)
 class AdaptionProvider(AcademicAIProvider):
     def __init__(self):
         self.api_key = settings.adaption_api_key
-        self.base_url = settings.adaption_base_url.rstrip("/")
         self.model = settings.adaption_model
-        self.client = httpx.AsyncClient(timeout=60.0)
+        from adaption import Adaption
+
+        self.client = Adaption(api_key=self.api_key)
 
     @property
     def provider_name(self) -> str:
         return "adaption"
 
-    async def _call_adaption(self, messages: list[dict], response_format: dict = None) -> dict:
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-        }
-        payload = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": 0.1,
-        }
-        if response_format:
-            payload["response_format"] = response_format
+    def _call_adaption(self, messages: list[dict], response_format: dict = None) -> str:
+        """Call the Adaption Responses API synchronously.
 
-        response = await self.client.post(
-            f"{self.base_url}/v1/chat/completions",
-            headers=headers,
-            json=payload,
+        Returns the raw text output from response.output_text.
+        """
+        input_text = "\n".join(f"{m['role']}: {m['content']}" for m in messages)
+        response = self.client.responses.create(
+            model=self.model,
+            input=input_text,
         )
-        response.raise_for_status()
-        return response.json()
+        return response.output_text
 
     async def extract_academic_data(
         self, text: str, page_metadata: list[dict]
@@ -75,11 +66,10 @@ Return JSON with this exact structure:
 }}"""
 
         try:
-            result = await self._call_adaption([
+            content = self._call_adaption([
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ])
-            content = result["choices"][0]["message"]["content"]
             return json.loads(content)
         except Exception as e:
             logger.error(f"Adaption extraction failed: {e}")
@@ -113,11 +103,10 @@ document id and page number printed in their tag. Never invent either.
 """
 
         try:
-            result = await self._call_adaption([
+            content = self._call_adaption([
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ])
-            content = result["choices"][0]["message"]["content"]
             return json.loads(content)
         except Exception as e:
             logger.error(f"Adaption answer failed: {e}")
@@ -146,11 +135,10 @@ Return JSON:
 }}"""
 
         try:
-            result = await self._call_adaption([
+            content = self._call_adaption([
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ])
-            content = result["choices"][0]["message"]["content"]
             return json.loads(content)
         except Exception as e:
             logger.error(f"Adaption plan proposal failed: {e}")
@@ -186,11 +174,10 @@ Return JSON:
 }}"""
 
         try:
-            result = await self._call_adaption([
+            content = self._call_adaption([
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ])
-            content = result["choices"][0]["message"]["content"]
             return json.loads(content)
         except Exception as e:
             logger.error(f"Adaption notice parsing failed: {e}")
@@ -221,15 +208,15 @@ Return JSON:
 }}"""
 
         try:
-            result = await self._call_adaption([
+            content = self._call_adaption([
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ])
-            content = result["choices"][0]["message"]["content"]
             return json.loads(content)
         except Exception as e:
             logger.error(f"Adaption question mapping failed: {e}")
             raise
 
     async def close(self):
-        await self.client.aclose()
+        # The Adaption SDK client does not require explicit close.
+        pass

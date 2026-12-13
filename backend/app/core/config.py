@@ -29,8 +29,8 @@ class Settings(BaseSettings):
 
     # AI Provider (Adaption)
     adaption_api_key: str
-    adaption_base_url: str = "https://api.adaption.ai"
-    adaption_model: str = "adaption-1"
+    adaption_base_url: str = "https://api.prod.adaptionlabs.ai"
+    adaption_model: str = "deepseek-v4-flash"
 
     # NVIDIA AI Provider (backup)
     nvidia_api_key: str
