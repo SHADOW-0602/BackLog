@@ -93,16 +93,10 @@ export default function TodayPage() {
         )}
 
         {/* Thin progress strip. Not four stat cards. */}
-        <div className="flex items-center gap-6 text-sm">
-          <div>
-            <span className="font-semibold text-foreground">{totalTasks}</span>
-            <span className="text-muted-foreground ml-1">tasks left</span>
-          </div>
-          <div>
-            <span className="font-semibold text-foreground">—</span>
-            <span className="text-muted-foreground ml-1">day streak</span>
-          </div>
-        </div>
+        <p className="text-sm">
+          <span className="font-semibold text-foreground">{totalTasks}</span>
+          <span className="text-muted-foreground ml-1">tasks left</span>
+        </p>
 
         {/* Upcoming deadlines, max 3 */}
         <div>
