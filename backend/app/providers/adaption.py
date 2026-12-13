@@ -13,10 +13,11 @@ logger = get_logger(__name__)
 class AdaptionProvider(AcademicAIProvider):
     def __init__(self):
         self.api_key = settings.adaption_api_key
+        self.base_url = settings.adaption_base_url.rstrip("/")
         self.model = settings.adaption_model
         from adaption import Adaption
 
-        self.client = Adaption(api_key=self.api_key)
+        self.client = Adaption(api_key=self.api_key, base_url=self.base_url)
 
     @property
     def provider_name(self) -> str:
