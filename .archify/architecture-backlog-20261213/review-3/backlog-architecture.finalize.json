@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-13T07:30:09.066Z",
+  "specification": {
+    "path": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\candidate.json",
+    "sha256": "37209f58587c242f59e7abdb83a28bea817317d6827ae7cd3e04aee0b643a087",
+    "bytes": 5055
+  },
+  "artifact": {
+    "path": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.html",
+    "sha256": "6fc69ad2ff125b71a04a4be8bad0c1fbf4ad641a2c8cb6351e0b2ff15c5e2cd2",
+    "bytes": 846170
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\kusha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\candidate.json",
+        "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "C:\\Apps\\Contributions\\BackLog",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "d957ee7e-6b90-42da-8d9a-b9865da8f140",
+        "stage": "render",
+        "type": "architecture",
+        "input": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\candidate.json",
+        "output": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.html",
+        "error": "/components/2/sources/0/path does not identify a file at revision 62606267169dd33456d642d4ea4df8123da4f77e.",
+        "diagnostics": [
+          {
+            "code": "repository-evidence/file-missing",
+            "severity": "error",
+            "message": "/components/2/sources/0/path does not identify a file at revision 62606267169dd33456d642d4ea4df8123da4f77e.",
+            "subject": {
+              "surface": "repository-evidence",
+              "path": "/components/2/sources/0/path",
+              "diagramType": "architecture",
+              "collection": "components",
+              "nodeId": "api",
+              "componentId": "api"
+            },
+            "evidence": {
+              "sourcePath": "src/app/providers/adaption.py",
+              "revision": "62606267169dd33456d642d4ea4df8123da4f77e"
+            },
+            "supportedFixes": [
+              "use a file path that exists at the pinned revision"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "repository-evidence/file-missing",
+      "severity": "error",
+      "message": "/components/2/sources/0/path does not identify a file at revision 62606267169dd33456d642d4ea4df8123da4f77e.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/components/2/sources/0/path",
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "api",
+        "componentId": "api"
+      },
+      "evidence": {
+        "sourcePath": "src/app/providers/adaption.py",
+        "revision": "62606267169dd33456d642d4ea4df8123da4f77e"
+      },
+      "supportedFixes": [
+        "use a file path that exists at the pinned revision"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\review-3\\backlog-architecture.finalize.json",
+    "summaryReceipt": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\review-3\\backlog-architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-13T07:30:09.983Z",
+  "durationMs": 916,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-13T04:43:24.595Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-13T04:43:24.595Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  }
+}

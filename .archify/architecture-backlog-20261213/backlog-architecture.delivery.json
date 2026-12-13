@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "e9bc996d-7d57-4b54-baf4-0a1f41c9abf8",
+  "receiptId": "1d5fc123-fa16-478a-9371-49c85a11b293",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\candidate.json",
   "output": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.html",
   "specification": {
-    "sha256": "e005ccdc7d6a9d615960669619cf378d6a42300d38ad9b778f483d6602116c12",
-    "bytes": 5138
+    "sha256": "2dfc34bbe36d6ea40a69bf61000927b51faaa3c02f700739361ce6ba075411fc",
+    "bytes": 4957
   },
   "artifact": {
-    "sha256": "6fc69ad2ff125b71a04a4be8bad0c1fbf4ad641a2c8cb6351e0b2ff15c5e2cd2",
-    "bytes": 846170
+    "sha256": "12bfe620be3cff2edcbe51b131c324ba4512a7abce2c537a79933e6a3abe393d",
+    "bytes": 844224
   }
 }

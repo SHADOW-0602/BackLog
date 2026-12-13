@@ -332,6 +332,8 @@ SCENES = [
      "caption": "A plan goes stale the moment a notice lands."},
     {"name": "landing", "dur": 12.5, "vo": [("vo3", 0.5)],
      "caption": "Upload a syllabus. Confirm. Get a plan around real availability."},
+    {"name": "adaption", "dur": 8.0, "vo": [("vo9", 0.5)],
+     "caption": "Adaption AI reads the syllabus — subjects, units, dates — and builds the plan."},
     {"name": "today", "dur": 11.0, "vo": [("vo4", 0.5)],
      "caption": "Today: one next action, the work left, three real deadlines."},
     {"name": "change", "dur": 19.0, "vo": [("vo5a", 0.6), ("vo5b", 9.8)],
@@ -509,15 +511,66 @@ def scene_landing(t: float, dur: float) -> Image.Image:
     return fade_to_bg(im, t, dur)
 
 
-def scene_today(t: float, dur: float) -> Image.Image:
+def scene_adaption(t: float, dur: float) -> Image.Image:
+    """Adaption AI reads the syllabus and builds the plan."""
     im = BG_IMAGE.copy()
     d = ImageDraw.Draw(im)
     chrome(im, (SCENES[3]["start"] + t) / TOTAL,
-           "Today: one next action, the work left, three real deadlines.", "03 / today")
+           "Adaption AI reads the syllabus — subjects, units, dates — and builds the plan.",
+           "03 / adaption ai", brand=False, top=False)
     d = ImageDraw.Draw(im)
 
     a = appear(t, 0.1)
-    draw_text(d, (120, 168), "03 / TODAY", font("mono", 15), mix(BG, MINT, a), tracking=3)
+    draw_text(d, (120, 168), "03 / ADAPTION AI", font("mono", 15), mix(BG, MINT, a),
+              tracking=3)
+
+    # Left side: syllabus document going in
+    if t > 0.5:
+        ad = appear(t, 0.5)
+        draw_text(d, (120, 230), "IN", font("semibold", 72), mix(BG, TEXT, ad))
+        para(d, 122, 320, "Uploaded syllabus PDF → sent to Adaption AI",
+             font("regular", 24), MUTED, 520, spacing=1.3, alpha=ad)
+        d.rounded_rectangle((120, 430, 560, 620), radius=18, fill=CARD,
+                            outline=mix(BG, BORDER, ad), width=2)
+        d.text((148, 452), "syllabus_cs201.pdf", font=font("mono", 16),
+               fill=mix(BG, TEXT, ad))
+        draw_text(d, (148, 490), "CS201 · Data Structures", font("semibold", 20), mix(BG, MINT, ad))
+        draw_text(d, (148, 522), "Mid-sem → 22 Dec", font("regular", 18), mix(BG, TEXT, ad))
+        draw_text(d, (148, 550), "End sem → 15 Jan", font("regular", 18), mix(BG, TEXT, ad))
+
+    # Arrow
+    if t > 2.5:
+        ad = appear(t, 2.5)
+        d.text((600, 515), "→", font=font("semibold", 80),
+               fill=mix(BG, MINT, ad))
+
+    # Right side: plan coming out
+    if t > 3.5:
+        ad = appear(t, 3.5)
+        draw_text(d, (680, 230), "OUT", font("semibold", 72), mix(BG, TEXT, ad))
+        para(d, 682, 320, "Adaption AI returns units, topics, and events — "
+             "ready to confirm and replan.", font("regular", 24), MUTED, 520,
+             spacing=1.3, alpha=ad)
+        d.rounded_rectangle((680, 430, 1120, 620), radius=18, fill=CARD2,
+                            outline=mix(BG, MINT, ad), width=2)
+        d.text((708, 452), "Plan: CS201 Data Structures", font=font("mono", 16),
+               fill=mix(BG, TEXT, ad))
+        draw_text(d, (708, 490), "14 units · 42 topics", font("semibold", 20), mix(BG, MINT, ad))
+        draw_text(d, (708, 522), "3 events detected", font("regular", 18), mix(BG, TEXT, ad))
+        draw_text(d, (708, 550), "Auto-confirmed on approve", font("regular", 18), mix(BG, TEXT, ad))
+
+    return fade_to_bg(im, t, dur)
+
+
+def scene_today(t: float, dur: float) -> Image.Image:
+    im = BG_IMAGE.copy()
+    d = ImageDraw.Draw(im)
+    chrome(im, (SCENES[4]["start"] + t) / TOTAL,
+           "Today: one next action, the work left, three real deadlines.", "04 / today")
+    d = ImageDraw.Draw(im)
+
+    a = appear(t, 0.1)
+    draw_text(d, (120, 168), "04 / TODAY", font("mono", 15), mix(BG, MINT, a), tracking=3)
     d.text((120, 220), "One next action.", font=font("semibold", 64),
            fill=mix(BG, TEXT, a))
     para(d, 122, 330, "No dashboard to interpret. The next study block, the work left, "
@@ -623,7 +676,7 @@ def scene_change(t: float, dur: float) -> Image.Image:
 def scene_after(t: float, dur: float) -> Image.Image:
     im = BG_IMAGE.copy()
     d = ImageDraw.Draw(im)
-    chrome(im, (SCENES[5]["start"] + t) / TOTAL,
+    chrome(im, (SCENES[6]["start"] + t) / TOTAL,
            "The plan is rebuilt, not patched.", "05 / replanned")
     d = ImageDraw.Draw(im)
 
@@ -685,7 +738,7 @@ def scene_worlds(t: float, dur: float) -> Image.Image:
                  else Image.blend(_world_frames[i], _world_frames[j], p))
 
         im = BG_IMAGE.copy()
-        chrome(im, (SCENES[6]["start"] + t) / TOTAL,
+        chrome(im, (SCENES[7]["start"] + t) / TOTAL,
                "Same work. Three moods. Light and dark.", "06 / the worlds")
         d = ImageDraw.Draw(im)
         a = appear(t, 0.15)
@@ -724,7 +777,7 @@ def scene_worlds(t: float, dur: float) -> Image.Image:
     lt = t - _tech_start
     im = BG_IMAGE.copy()
     d = ImageDraw.Draw(im)
-    chrome(im, (SCENES[6]["start"] + t) / TOTAL,
+    chrome(im, (SCENES[7]["start"] + t) / TOTAL,
            "The stack behind the replan.", "06 / under the hood")
     d = ImageDraw.Draw(im)
     a = appear(lt, 0.1)
@@ -761,7 +814,7 @@ def scene_worlds(t: float, dur: float) -> Image.Image:
         d.rounded_rectangle((740, 584, 1180, 658), radius=37, fill=CARD2,
                             outline=BORDER, width=2)
         f1, f2 = font("mono", 14), font("regular", 18)
-        s1, s2 = "NVIDIA NIM", "one provider protocol"
+        s1, s2 = "Adaption AI", "one provider protocol"
         w1 = d.textlength(s1, font=f1)
         w2 = d.textlength(s2, font=f2)
         total = w1 + 34 + w2
@@ -844,6 +897,7 @@ RENDERERS = {
     "cold": scene_cold,
     "problem": scene_problem,
     "landing": scene_landing,
+    "adaption": scene_adaption,
     "today": scene_today,
     "change": scene_change,
     "after": scene_after,
@@ -910,16 +964,17 @@ def render_stills():
         ("00-cold", 0, 2.6),
         ("01-problem", 1, 11.8),
         ("02-landing", 2, 6.0),
-        ("03-today", 3, 5.2),
-        ("04-change-page", 4, 3.2),
-        ("04-change-diff", 4, 10.2),
-        ("04-change-approve", 4, 17.2),
-        ("05-after", 5, 6.2),
-        ("06-worlds-campus", 6, 1.1),
-        ("06-worlds-room", 6, 3.7),
-        ("06-worlds-grand", 6, 6.8),
-        ("06-tech", 6, 12.6),
-        ("07-close", 7, 5.2),
+        ("03-adaption", 3, 4.0),
+        ("04-today", 4, 5.2),
+        ("05-change-page", 5, 3.2),
+        ("05-change-diff", 5, 10.2),
+        ("05-change-approve", 5, 17.2),
+        ("06-after", 6, 6.2),
+        ("07-worlds-campus", 7, 1.1),
+        ("07-worlds-room", 7, 3.7),
+        ("07-worlds-grand", 7, 6.8),
+        ("07-tech", 7, 12.6),
+        ("08-close", 8, 5.2),
     ]
     for name, scene_index, local in picks:
         t = SCENES[scene_index]["start"] + local

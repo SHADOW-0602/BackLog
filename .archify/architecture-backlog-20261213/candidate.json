@@ -3,7 +3,7 @@
   "diagram_type": "architecture",
   "meta": {
     "title": "Backlog academic copilot",
-    "subtitle": "Student uploads a syllabus; Backlog extracts dates and re-plans when a college notice moves an exam.",
+    "subtitle": "Student uploads a syllabus; Adaption AI extracts dates and re-plans when a college notice moves an exam.",
     "output": "architecture/backlog-architecture.html",
     "quality_profile": "showcase",
     "locale": "en",
@@ -17,7 +17,7 @@
       "mode": "all",
       "entries": {
         "frontend": { "label": "Student-facing web app", "visible": true },
-        "backend": { "label": "REST API and AI extractor", "visible": true },
+        "backend": { "label": "REST API and Adaption AI extractor", "visible": true },
         "database": { "label": "Student-owned data with RLS", "visible": true },
         "cloud": { "label": "Hosting and object storage", "visible": true },
         "security": { "label": "Identity and access control", "visible": true },
@@ -25,7 +25,7 @@
       }
     },
     "views": [
-      { "id": "study", "label": "Syllabus upload and plan generation", "focus": ["student", "ui", "api", "nim", "db"], "note": "Student uploads, AI extracts, plan is stored." },
+      { "id": "study", "label": "Syllabus upload and plan generation", "focus": ["student", "ui", "api", "db"], "note": "Student uploads, Adaption AI extracts, plan is stored." },
       { "id": "notice", "label": "Change Radar notices re-plan the semester", "focus": ["student", "ui", "api", "db"], "note": "Pasted notice matches an event; student approves; plan is rebuilt." },
       { "id": "today", "label": "Today surface shows one next action", "focus": ["student", "ui", "api", "db"], "note": "Read-only view of next action, work left, deadlines." }
     ]
@@ -42,8 +42,7 @@
   "components": [
     { "id": "student", "type": "external", "label": "Student", "sublabel": "Browser, college Wi-Fi", "pos": [40, 110], "size": [180, 72], "icon": "person", "sources": [{ "path": "src/app/today/page.tsx", "line": 1, "label": "Today surface" }] },
     { "id": "ui", "type": "frontend", "label": "Next.js app", "sublabel": "App Router + Tailwind", "pos": [360, 110], "size": [220, 72], "icon": "frontend", "sources": [{ "path": "src/app/today/page.tsx", "line": 1, "label": "Today page" }] },
-    { "id": "api", "type": "backend", "label": "FastAPI API", "sublabel": "REST on Render", "pos": [740, 110], "size": [220, 72], "icon": "backend", "sources": [{ "path": "src/lib/api.ts", "line": 18, "label": "fetchWithAuth" }] },
-    { "id": "nim", "type": "backend", "label": "NVIDIA NIM", "sublabel": "Syllabus extraction", "pos": [740, 270], "size": [220, 72], "icon": "backend" },
+    { "id": "api", "type": "backend", "label": "FastAPI + Adaption AI", "sublabel": "REST on Render · syllabus extraction", "pos": [740, 110], "size": [260, 72], "icon": "backend" },
     { "id": "db", "type": "database", "label": "Supabase Postgres", "sublabel": "RLS + Auth + Storage", "pos": [1090, 110], "size": [200, 72], "icon": "database", "sources": [{ "path": "src/lib/api.ts", "line": 342, "label": "planner.events" }] },
     { "id": "storage", "type": "cloud", "label": "Supabase Storage", "sublabel": "Syllabus PDFs", "pos": [1090, 270], "size": [200, 72], "icon": "cloud", "sources": [{ "path": "src/lib/api.ts", "line": 288, "label": "documents.upload" }] },
     { "id": "vercel", "type": "cloud", "label": "Vercel", "sublabel": "Frontend hosting", "pos": [360, 270], "size": [220, 72], "icon": "cloud" }
@@ -57,14 +56,13 @@
     { "id": "ui-to-vercel", "from": "ui", "to": "vercel", "label": "served by", "variant": "dashed" },
     { "id": "ui-to-api", "from": "ui", "to": "api", "label": "GET /api/v1/planner/events", "variant": "emphasis" },
     { "id": "api-to-db", "from": "api", "to": "db", "label": "SQL + RLS policies", "variant": "emphasis" },
-    { "id": "api-to-nim", "from": "api", "to": "nim", "label": "extract syllabus", "variant": "dashed" },
-    { "id": "nim-to-db", "from": "nim", "to": "db", "label": "store extracted plan", "variant": "dashed" },
-    { "id": "ui-to-storage", "from": "ui", "to": "storage", "label": "upload syllabus PDF", "variant": "dashed" },
+    { "id": "api-extract", "from": "api", "to": "db", "label": "Adaption AI: syllabus → plan", "variant": "dashed", "fromSide": "bottom", "toSide": "left", "labelDy": 40 },
+    { "id": "ui-to-storage", "from": "ui", "to": "storage", "label": "upload syllabus PDF", "variant": "dashed", "fromSide": "right", "toSide": "top", "labelDy": 40 },
     { "id": "storage-to-db", "from": "storage", "to": "db", "label": "record document", "variant": "dashed" }
   ],
   "cards": [
     { "dot": "cyan", "title": "Frontend", "items": ["Next.js 14 App Router, Tailwind, WCAG AA", "320px usable width, 44px touch targets", "Reduced motion, light and dark themes"] },
-    { "dot": "emerald", "title": "Backend", "items": ["FastAPI on Render, /api/v1", "NVIDIA NIM extraction via one provider protocol", "Auth header from Supabase session"] },
+    { "dot": "emerald", "title": "Backend", "items": ["FastAPI on Render, /api/v1", "Adaption AI extraction via Responses API", "Auth header from Supabase session"] },
     { "dot": "violet", "title": "Data", "items": ["PostgreSQL 17 via Supabase", "Auth, Storage, RLS on 13 student-owned tables", "49 RLS policies, pgvector"] },
     { "dot": "rose", "title": "Security", "items": ["Supabase Auth sessions, bearer tokens", "RLS: students only see own rows", "No forced sign-in redirect on /"] }
   ]
