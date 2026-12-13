@@ -26,7 +26,7 @@ export default function LoginPage() {
       return
     }
 
-    router.push('/dashboard')
+    router.push('/today')
     router.refresh()
   }
 
@@ -34,11 +34,11 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 font-medium text-foreground mb-6">
-            <span className="text-2xl font-bold tracking-tight">Backlog</span>
+          <Link href="/" className="inline-flex items-center gap-2 font-medium text-foreground mb-6 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+            <span className="display text-2xl font-bold tracking-tight">Backlog</span>
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Welcome back</h1>
-          <p className="text-muted-foreground mt-2">Sign in to your workspace</p>
+          <h1 className="display text-2xl font-bold tracking-tight text-foreground">Welcome back</h1>
+          <p className="text-muted-foreground mt-2">Sign in to pick up your plan.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -46,7 +46,7 @@ export default function SignupPage() {
       return
     }
 
-    router.push('/dashboard')
+    router.push('/today')
     router.refresh()
   }
 
@@ -54,11 +54,11 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 font-medium text-foreground mb-6">
-            <span className="text-2xl font-bold tracking-tight">Backlog</span>
+          <Link href="/" className="inline-flex items-center gap-2 font-medium text-foreground mb-6 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+            <span className="display text-2xl font-bold tracking-tight">Backlog</span>
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Create your workspace</h1>
-          <p className="text-muted-foreground mt-2">Your college changes the plan. Backlog replans it.</p>
+          <h1 className="display text-2xl font-bold tracking-tight text-foreground">Start with your syllabus</h1>
+          <p className="text-muted-foreground mt-2">Create an account. Add one subject. See the plan.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -78,7 +78,7 @@ export default function SignupPage() {
               value={fullName}
               onChange={e => setFullName(e.target.value)}
               className="input-field"
-              placeholder="Alex Kumar"
+              placeholder="Aarav Kumar"
               disabled={loading}
             />
           </div>
@@ -139,9 +139,6 @@ export default function SignupPage() {
           Already have an account? <Link href="/auth/login" className="text-primary hover:underline font-medium">Sign in</Link>
         </p>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          By continuing, you agree to our <Link href="#terms" className="underline">Terms</Link> and <Link href="#privacy" className="underline">Privacy Policy</Link>.
-        </p>
       </div>
     </div>
   )
