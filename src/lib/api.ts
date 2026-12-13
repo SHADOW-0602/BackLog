@@ -315,6 +315,7 @@ export const api = {
     review: (id: string, data: Record<string, unknown>) =>
       fetchWithAuth<SuccessResponse>(`/documents/${id}/review`, { method: 'POST', body: JSON.stringify(data) }),
     getExtraction: (id: string) => fetchWithAuth<ExtractionResult>(`/documents/${id}/extraction`),
+    view: (id: string) => fetchWithAuth<{ url: string }>(`/documents/${id}/view`),
   },
 
   // Subjects

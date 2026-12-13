@@ -47,6 +47,7 @@ export default function DocumentsPage() {
     units: [],
     events: [],
   })
+  const [openUrl, setOpenUrl] = useState<string | null>(null)
 
   useEffect(() => {
     loadDocuments()
@@ -61,6 +62,16 @@ export default function DocumentsPage() {
       console.error('Failed to load documents:', err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleViewDocument(docId: string) {
+    try {
+      const result = await api.documents.view(docId)
+      setOpenUrl(result.url)
+    } catch (err) {
+      console.error('Failed to get view URL:', err)
+      alert('Could not open document')
     }
   }
 
@@ -194,6 +205,19 @@ export default function DocumentsPage() {
 
         {/* Document List */}
         <div className="card-base">
+          {openUrl && (
+            <div className="p-4 border-b border-border bg-primary/5 rounded-lg flex items-center justify-between">
+              <span className="text-sm text-primary font-medium">Document ready to open</span>
+              <a
+                href={openUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary text-sm"
+              >
+                Open document
+              </a>
+            </div>
+          )}
           <div className="p-4 border-b border-border">
             <h3 className="font-semibold">Your Documents</h3>
           </div>
@@ -231,6 +255,12 @@ export default function DocumentsPage() {
                         Review
                       </button>
                     )}
+                  <button
+                    onClick={() => handleViewDocument(doc.id)}
+                    className="btn-secondary text-sm"
+                  >
+                    Open
+                  </button>
                   </div>
                 </div>
               ))}

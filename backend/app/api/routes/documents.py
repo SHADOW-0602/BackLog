@@ -229,3 +229,29 @@ async def get_extraction_result(
     if document.document_type == "past_paper":
         return result
     return ExtractionResult(**result)
+
+
+@router.get("/{document_id}/view")
+async def view_document(
+    document_id: str,
+    user_id: str = Depends(get_current_user_id),
+):
+    """Generate a presigned URL to view/download the document file."""
+    document = await get_document(uuid.UUID(document_id), uuid.UUID(user_id))
+    if not document:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found",
+        )
+
+    supabase = get_supabase()
+    bucket = supabase.storage.from_("documents")
+    try:
+        url = bucket.create_signed_url(document.storage_path, 3600)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to generate view URL: {e}",
+        )
+
+    return {"url": url.get("signedURL") or url.get("signedUrl") or url}
