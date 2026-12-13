@@ -188,7 +188,7 @@ export default function HomePage() {
                 <br className="hidden sm:block" /> Your plan keeps up.
               </h1>
               <p className="mt-5 max-w-md text-base text-muted-foreground text-pretty sm:text-lg">
-                An academic copilot for Indian college students.
+                An academic copilot for college students.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link href={startHref} className="btn-primary h-11 px-5">
@@ -308,14 +308,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section aria-labelledby="india-heading" className="border-b border-border">
+        <section aria-labelledby="college-heading" className="border-b border-border">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
             <div className="max-w-2xl">
               <h2
-                id="india-heading"
+                id="college-heading"
                 className="display break-words text-3xl font-semibold tracking-tight text-foreground text-balance sm:text-4xl"
               >
-                Built for Indian college life.
+                College Life
               </h2>
               <p className="mt-4 text-base text-muted-foreground text-pretty">
                 Syllabus PDFs, PYQs, internals, and notices that arrive at 11pm.
@@ -364,7 +364,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="min-w-0">
             <p className="display text-lg font-semibold tracking-tight text-foreground">Backlog</p>
-            <p className="mt-1 text-xs text-muted-foreground">An academic copilot for Indian college students.</p>
+            <p className="mt-1 text-xs text-muted-foreground">An academic copilot for college students.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <Link

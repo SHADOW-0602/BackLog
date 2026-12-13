@@ -35,11 +35,11 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Backlog — Your semester changes. Your plan keeps up.',
   description:
-    'An AI academic copilot for Indian college students. Upload your syllabus, sort your papers, and get a plan that keeps up when classes and notices change.',
+    'An AI academic copilot for college students. Upload your syllabus, sort your papers, and get a plan that keeps up when classes and notices change.',
   openGraph: {
     title: 'Backlog — Your semester changes. Your plan keeps up.',
     description:
-      'An academic copilot for Indian college students. A plan that keeps up with classes, notices and changed dates.',
+      'An academic copilot for college students. A plan that keeps up with classes, notices and changed dates.',
     type: 'website',
   },
 }
