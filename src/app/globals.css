@@ -1,3 +1,13 @@
+/* Hallmark · v2.0.0
+ * theme: Backlog's three Worlds (by request) · genre: playful/editorial
+ * shape: product-first landing · job: sign up
+ * signature: choosing a World restyles the whole page
+ * critique: the old front page was a centred pitch with no product; this one
+ * starts with the Today screen and lets the Worlds carry the proof.
+ * waive 80: the three World scenes are original SVG art, required by the
+ * product brief; they are the product's own imagery, not stock illustration.
+ */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

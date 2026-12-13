@@ -33,13 +33,13 @@ const jetbrains = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Backlog — Your college changes the plan. Backlog replans it.',
+  title: 'Backlog — Your semester changes. Your plan keeps up.',
   description:
-    'An AI academic copilot that keeps a student\'s semester accurate when syllabi, notices and exam dates change. Stay backlog-free.',
+    'An AI academic copilot for Indian college students. Upload your syllabus, sort your papers, and get a plan that keeps up when classes and notices change.',
   openGraph: {
-    title: 'Backlog — Your college changes the plan. Backlog replans it.',
+    title: 'Backlog — Your semester changes. Your plan keeps up.',
     description:
-      "An AI academic copilot that keeps a student's semester accurate when syllabi, notices and exam dates change.",
+      'An academic copilot for Indian college students. A plan that keeps up with classes, notices and changed dates.',
     type: 'website',
   },
 }
@@ -63,6 +63,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-world="campus"
+      data-mode="light"
       className={`${figtree.variable} ${imFell.variable} ${pirataOne.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
