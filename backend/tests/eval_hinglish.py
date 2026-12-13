@@ -13,9 +13,9 @@ Usage:
 import asyncio
 import os
 import re
-import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from typing import List
 
 import fitz
 import httpx

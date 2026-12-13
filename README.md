@@ -8,6 +8,19 @@ Backlog keeps a student's semester accurate when syllabi, notices and exam dates
 
 ---
 
+## Demo
+
+[![Backlog demo video](demo/preview/video/03-adaption.png)](demo/Backlog-Demo.webm)
+
+<video controls width="100%" poster="demo/preview/video/03-adaption.png">
+  <source src="demo/Backlog-Demo.webm" type="video/webm">
+  Your browser does not support the video tag.
+</video>
+
+A 1:44 product film showing Backlog in action: syllabus upload → Adaption AI extraction → Change Radar notice → plan replan. Captured from the live deployment.
+
+---
+
 ## The problem
 
 Every planner treats documents as static and plans as one-time. A student uploads a syllabus in week 1; in week 4 the college issues a notice that moves the mid-sem; by week 5 their plan is fiction and they are one missed change away from a *backlog* — the Indian-college term for a failed subject you have to clear later.
@@ -54,9 +67,10 @@ Backlog treats the semester as **living**: documents are evidence, and every lat
 │   │ Provider     │    │ planner_service  │   │ security  (JWT)   │  │
 │   │  Protocol    │    │ risk_service     │   │ supabase_rest     │  │
 │   ├──────────────┤    │ assistant_service│   └───────────────────┘  │
-│   │ NVIDIA NIM   │    │ change_radar     │                          │
-│   │ Adaption ────┼───▶│ panic_mode       │                          │
-│   │ (adapter)    │    │ paper_analysis   │                          │
+│   │ Adaption AI  │    │ change_radar     │                          │
+│   │ (primary)    │    │ panic_mode       │                          │
+│   │ NVIDIA NIM   │    │ paper_analysis   │                          │
+│   │ (adapter)    │    │                  │                          │
 │   └──────────────┘    └──────────────────┘                          │
 │                              │                                       │
 │   worker/processor.py ◀──────┤  asyncpg (PgBouncer txn pool)         │
@@ -99,8 +113,8 @@ Render's free tier has no always-on background process. Uploading enqueues a job
 | Backend | Python 3.12, FastAPI, Pydantic | Async, typed request/response contracts |
 | Data | Supabase — PostgreSQL 17, Auth, private Storage | RLS at the database is the cheapest authorization guarantee |
 | Vector search | pgvector | Index exists; keyword retrieval drives Q&A today |
-| AI | NVIDIA NIM `nemotron-3.5-lightning-30b-a3b` | Verified working, low latency, structured JSON output |
-| Provider | Protocol + adapter (Adaption retained) | Swap providers without touching business logic |
+| AI | Adaption AI (Responses API) | Verified working, structured JSON output |
+| Provider | Protocol + adapter (NVIDIA retained) | Swap providers without touching business logic |
 | PDF | PyMuPDF | Fast text + page-boundary extraction |
 | Testing | pytest (69), ruff | Fast, offline, deterministic |
 | Deploy | Vercel · Render · GitHub Actions | Git-push deploys, no servers to run |
@@ -146,7 +160,7 @@ Render's free tier has no always-on background process. Uploading enqueues a job
 ## Getting started
 
 ### Prerequisites
-Node.js 20+ · Python 3.12+ · a Supabase project · an NVIDIA API key (or Adaption)
+Node.js 20+ · Python 3.12+ · a Supabase project · an Adaption API key (or NVIDIA)
 
 ### 1. Database
 ```bash
@@ -198,9 +212,9 @@ Secrets are declared in `render.yaml` as `sync: false` so they live in the Rende
 | `SUPABASE_SERVICE_ROLE_KEY` | `sb_secret_…` — backend only, never the browser |
 | `SUPABASE_JWT_SECRET` | Legacy HS256 secret (superseded by JWKS for new projects) |
 | `DATABASE_URL` | PgBouncer endpoint, port 6543, `?pgbouncer=true` |
-| `NVIDIA_API_KEY` | `nvapi-…` |
-| `NVIDIA_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` |
-| `ADAPTION_API_KEY` | Optional second provider |
+| `ADAPTION_API_KEY` | `pt_live_…` — Adaption API key |
+| `NVIDIA_API_KEY` | `nvapi-…` — optional second provider |
+| `NVIDIA_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` — only if using NVIDIA |
 | `CORS_ORIGINS_STR` | Comma-separated allowed origins |
 | `CORS_ORIGIN_REGEX` | Covers Vercel preview deployments |
 
@@ -310,7 +324,7 @@ Stated honestly, per the plan's rule against claiming untested work:
 - **Devanagari Hindi Q&A over English notes is 2/5, not solved.** Hinglish scores 5/5 because romanised keywords overlap with the English document; Devanagari fails on definitional questions ("What is a stack?") because retrieval cannot match "स्टैक" to the "Stacks" chunk. Measured and published in [`EVALUATION.md`](EVALUATION.md) — the fix is a bilingual synonym map or a multilingual embedding model, not a model swap.
 - **PDFs must be text-based.** Scanned PDFs and image notices are out of scope; they fail with a clear status rather than silently returning nothing.
 - **The free Render instance sleeps** after inactivity, so the first request after a pause takes a few seconds. An external cron hitting `/jobs/process` keeps it warm and the queue moving.
-- **Adaption's endpoint is currently unreachable** (TLS handshake fails), so NVIDIA NIM is the active provider. The adapter is retained and the switch is one line in `providers/factory.py`.
+- **Adaption's endpoint is currently unreachable** (TLS handshake fails from Render), so NVIDIA NIM is the active provider in production. The adapter is retained and the switch is one line in `providers/factory.py`.
 - **No WhatsApp, calendar or native app** — deliberately post-MVP, and named as such rather than shipped half-done.
 - Two Supabase advisor warnings remain and are both settings, not code: pgvector lives in the `public` schema (moving it means rebuilding the embedding column), and leaked-password protection is a dashboard toggle.
 - The legacy Supabase JWT keys that were used before the `sb_secret_` migration are in git history. Rotate them in the dashboard.
