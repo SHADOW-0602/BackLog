@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "sb-sxnbjmuoasohaymkafoj-auth-token",
+      "value": "%7B%22access_token%22%3A%22eyJhbGciOiJFUzI1NiIsImtpZCI6IjI2MzdlNTVkLWM3ZTMtNGZkZi04MGY0LWU0OGM0M2NiNmJjZSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3N4bmJqbXVvYXNvaGF5bWthZm9qLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiI3MzFkOTJhMi00NDk4LTRmMWQtYmVhMy0xN2ZlYzMwNzkwZDkiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk3MTM3NjQ0LCJpYXQiOjE3OTcxMzQwNDQsImVtYWlsIjoiZGVtb0BiYWNrbG9nLWRlbW8uY29tIiwicGhvbmUiOiIiLCJhcHBfbWV0YWRhdGEiOnsicHJvdmlkZXIiOiJlbWFpbCIsInByb3ZpZGVycyI6WyJlbWFpbCJdfSwidXNlcl9tZXRhZGF0YSI6eyJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZnVsbF9uYW1lIjoiS3VzaGFncmEgU2luZ2gifSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwxIiwiYW1yIjpbeyJtZXRob2QiOiJwYXNzd29yZCIsInRpbWVzdGFtcCI6MTc5NzEzNDA0NH1dLCJzZXNzaW9uX2lkIjoiZTg5ZjBhM2EtN2NkMS00Nzc4LWEyOTMtZTUwMjZmNGRkMmEzIiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.DyGZ8oAjxhEjPPHMuN2noP5UIHh-f1okvRbm6qG5LUzIrCQHKWvuZ4BilACdSx__DXujz82Jfqv0DQQoG632tQ%22%2C%22token_type%22%3A%22bearer%22%2C%22expires_in%22%3A3600%2C%22expires_at%22%3A1797137644%2C%22refresh_token%22%3A%22aghfb653mm4t%22%2C%22user%22%3A%7B%22id%22%3A%22731d92a2-4498-4f1d-bea3-17fec30790d9%22%2C%22aud%22%3A%22authenticated%22%2C%22role%22%3A%22authenticated%22%2C%22email%22%3A%22demo%40backlog-demo.com%22%2C%22email_confirmed_at%22%3A%222026-12-13T03%3A35%3A59.346044Z%22%2C%22phone%22%3A%22%22%2C%22confirmed_at%22%3A%222026-12-13T03%3A35%3A59.346044Z%22%2C%22last_sign_in_at%22%3A%222026-12-13T03%3A54%3A04.635012133Z%22%2C%22app_metadata%22%3A%7B%22provider%22%3A%22email%22%2C%22providers%22%3A%5B%22email%22%5D%7D%2C%22user_metadata%22%3A%7B%22email_verified%22%3Atrue%2C%22full_name%22%3A%22Kushagra%20Singh%22%7D%2C%22identities%22%3A%5B%7B%22identity_id%22%3A%22bb95ad17-1fbd-40f9-b75d-3c62676d6e25%22%2C%22id%22%3A%22731d92a2-4498-4f1d-bea3-17fec30790d9%22%2C%22user_id%22%3A%22731d92a2-4498-4f1d-bea3-17fec30790d9%22%2C%22identity_data%22%3A%7B%22email%22%3A%22demo%40backlog-demo.com%22%2C%22email_verified%22%3Afalse%2C%22phone_verified%22%3Afalse%2C%22sub%22%3A%22731d92a2-4498-4f1d-bea3-17fec30790d9%22%7D%2C%22provider%22%3A%22email%22%2C%22last_sign_in_at%22%3A%222026-12-13T03%3A35%3A59.324969Z%22%2C%22created_at%22%3A%222026-12-13T03%3A35%3A59.328212Z%22%2C%22updated_at%22%3A%222026-12-13T03%3A35%3A59.328212Z%22%2C%22email%22%3A%22demo%40backlog-demo.com%22%7D%5D%2C%22created_at%22%3A%222026-12-13T03%3A35%3A59.293392Z%22%2C%22updated_at%22%3A%222026-12-13T03%3A54%3A04.660581Z%22%2C%22is_anonymous%22%3Afalse%7D%2C%22weak_password%22%3Anull%7D",
+      "domain": "backlog-tawny.vercel.app",
+      "path": "/",
+      "expires": 1831694041.246956,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://backlog-tawny.vercel.app",
+      "localStorage": [
+        {
+          "name": "backlog-theme",
+          "value": "{\"world\":\"campus\",\"mode\":\"light\"}"
+        }
+      ]
+    }
+  ]
+}

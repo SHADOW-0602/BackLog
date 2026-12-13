@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\candidate.json",
+    "sha256": "e005ccdc7d6a9d615960669619cf378d6a42300d38ad9b778f483d6602116c12",
+    "bytes": 5138
+  },
+  "artifact": {
+    "path": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.html",
+    "sha256": "6fc69ad2ff125b71a04a4be8bad0c1fbf4ad641a2c8cb6351e0b2ff15c5e2cd2",
+    "bytes": 846170
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.browser-check.json\".",
+      "subject": {
+        "artifact": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.html",
+        "evidencePath": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.finalize.json",
+    "summaryReceipt": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Apps\\Contributions\\BackLog\\.archify\\architecture-backlog-20261213\\backlog-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-13T04:43:24.595Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-13T04:43:24.595Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1489,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

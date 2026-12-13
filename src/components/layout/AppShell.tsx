@@ -31,7 +31,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const supabase = createClient()
     supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) {
-        router.replace('/auth/login')
         return
       }
       setUsername(data.session.user.email ?? null)

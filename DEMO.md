@@ -8,7 +8,7 @@ Open [backlog-tawny.vercel.app](https://backlog-tawny.vercel.app) and sign in on
 
 ## 0:00 — The problem (20s)
 
-> "In an Indian college, a *backlog* is a failed subject you have to clear later. Every planner assumes your syllabus is fixed. It isn't — the college issues a notice, mid-sem moves, and your plan is fiction. You're one missed change away from a backlog."
+> "In college, a *backlog* is a failed subject you have to clear later. Every planner assumes your syllabus is fixed. It isn't — the college issues a notice, mid-sem moves, and your plan is fiction. You're one missed change away from a backlog."
 
 **On screen:** the landing page.
 

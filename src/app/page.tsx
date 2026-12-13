@@ -333,6 +333,41 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section aria-labelledby="library-heading" className="border-b border-border">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+            <div className="max-w-2xl">
+              <h2
+                id="library-heading"
+                className="display break-words text-3xl font-semibold tracking-tight text-foreground text-balance sm:text-4xl"
+              >
+                Central library
+              </h2>
+              <p className="mt-4 text-base text-muted-foreground text-pretty">
+                Publicly viewable syllabi, past papers, and shared notes across courses.
+                No account required to browse.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="card-base p-4">
+                <h3 className="text-sm font-medium text-foreground">CS201 — Data Structures</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 14 units • 42 topics</p>
+              </div>
+              <div className="card-base p-4">
+                <h3 className="text-sm font-medium text-foreground">MA101 — Calculus I</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 12 units • 38 topics</p>
+              </div>
+              <div className="card-base p-4">
+                <h3 className="text-sm font-medium text-foreground">PH101 — Physics I</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 10 units • 31 topics</p>
+              </div>
+              <div className="card-base p-4">
+                <h3 className="text-sm font-medium text-foreground">EC201 — Microeconomics</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Syllabus • 11 units • 35 topics</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section aria-labelledby="start-heading">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-20 lg:px-8">
             <div className="min-w-0 max-w-xl">

@@ -46,6 +46,18 @@ export default function SignupPage() {
       return
     }
 
+    // Auto sign in after signup so the user lands in the app immediately.
+    const { error: signInErr } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    if (signInErr) {
+      setError(signInErr.message)
+      setLoading(false)
+      return
+    }
+
     router.push('/today')
     router.refresh()
   }

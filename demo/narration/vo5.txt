@@ -1,0 +1,1 @@
+﻿When a notice arrives, paste it into Change Radar. Backlog finds the event already in your plan, and shows the old date, the new date, and the exact quote. Nothing is applied until you approve. Then the plan replans around the new deadline.
